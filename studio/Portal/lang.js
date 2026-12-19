@@ -1,0 +1,39 @@
+// The customer page is Thai. Studio Monitor and the audit log are English.
+// Thai messages are the record; this file turns them into English, so tasks saved by earlier versions read in English too.
+const {NAMES}=require('./brief')
+const T=[ // Thai sentence, English sentence. {0} {1} … are the changing parts.
+ ['บรีฟนี้คือ {0} สไตล์ {1} อ่านจากข้อความได้ {2} จุด{3} ฝากทำภาพ 3 มุมด้วย','The brief is: {0}, {1} style. {2} details read from the text{3}. Please render the three views.'],
+ [' โมเดลภาษาเสริม {0} จุด ใช้สีจากรูป {1} จุด',', {0} from the language model, {1} colours from the picture'],[' โมเดลภาษาเสริม {0} จุด',', {0} more from the language model'],[' ใช้สีจากรูป {0} จุด',', {0} colours from the picture'],
+ ['ทีมยังสร้าง “{0}” ไม่ได้ ขอให้ลูกค้าเลือกจากรายการที่ทำได้','We cannot build “{0}” yet. Asked the customer to choose from what we can make.'],['อ่านบรีฟแล้วยังไม่รู้ว่าต้องสร้างอะไร ขอรายละเอียดเพิ่มจากลูกค้า','The brief does not say what to build. Asked the customer for details.'],
+ ['งานนี้เป็นสิ่งของ จึงข้าม Rig และ Animation','This task is a prop, so Rig and Animation are skipped.'],['ส่วน “{0}” ทีมยังทำไม่ได้ ข้ามส่วนนี้ไปก่อน','We cannot make “{0}” yet, so that part is left out.'],
+ ['เรนเดอร์ภาพหน้า ข้าง หลัง เวอร์ชัน {0} เสร็จใน {1} วินาที ส่งให้ลูกค้าอนุมัติแล้ว','Front, side and back views, version {0}, rendered in {1} s. Sent to the customer for approval.'],
+ ['ภาพ 3 มุมไม่ตรงกัน ความสูงต่าง {0}% เงาหน้ากับหลังตรงกัน {1}%','The three views do not match: height differs {0}%, front and back outlines match {1}%'],['ภาพ 3 มุมตรงกัน ความสูงต่าง {0}% เงาหน้ากับหลังตรงกัน {1}% ตั้งงบไว้ {2} สามเหลี่ยม','The three views match: height differs {0}%, front and back outlines match {1}%. Budget set to {2} triangles.'],
+ ['Mesh {0} ชิ้น {1} สามเหลี่ยม ({2}% ของงบ) สูง {3} ซม. {4} Material ส่งต่อทำ UV','Mesh ready: {0} parts, {1} triangles ({2}% of budget), {3} cm tall, {4} materials. Over to UV.'],
+ ['คลี่ UV รอบ {0} และอบ Texture PBR 6 แผ่น {1}px เสร็จใน {2} วินาที{3} เข้าตรวจ QA','UV pass {0} and six PBR maps at {1}px done in {2} s{3}. Sent to QA.'],['คลี่ UV รอบ {0} และอบ Texture {1}px เสร็จใน {2} วินาที{3} เข้าตรวจ QA','UV pass {0} and a {1}px texture done in {2} s{3}. Sent to QA.'],[' ตัดตะเข็บเพิ่ม {0} ชิ้น',', extra seams on {0} parts'],
+ ['ทดสอบ QA จบ: ผ่านในรอบ {0} คะแนน {1}/100','QA test finished: passed in round {0}, score {1}/100.'],['QA ผ่านรอบ {0} คะแนน {1}/100 Overlap {2}% Coverage {3}','QA passed in round {0}, score {1}/100. Overlap {2}%, coverage {3}.'],
+ ['QA ไม่ผ่านครบ 3 รอบ {0}','QA failed all 3 rounds: {0}'],['ML ให้โอกาสไม่ผ่าน {0}%','ML gives a {0}% chance of failing'],['QA ไม่ผ่าน: {0} แก้ UV รอบ {1} จาก 3','QA failed: {0}. Fixing the UVs, round {1} of 3.'],['ค่าใกล้เกณฑ์เกินไป {0}','too close to the limit: {0}'],
+ ['Rig แบบ Unreal Engine {0} กระดูก ผูกน้ำหนักครบ {1}/{2} จุด ท่าตั้งต้น {3}-pose','Unreal Engine rig with {0} bones. Weights cover {1}/{2} vertices. Rest pose: {3}-pose.'],['Rig แบบ {0} {1} กระดูก ผูกน้ำหนักครบ {2}/{3} จุด ท่าตั้งต้น {4}-pose','{0} rig with {1} bones. Weights cover {2}/{3} vertices. Rest pose: {4}-pose.'],['สร้างท่า {0} รวม {1} คลิป ที่ 30 FPS','Animated {0}: {1} clips at 30 FPS.'],
+ ['ไฟล์ส่งออกไม่ตรงกับต้นฉบับ: {0}','Exported files do not match the source: {0}'],['เปิด GLB และ FBX กลับมาตรวจ ผ่าน {0} รายการ','Reopened the GLB and FBX files. {0} checks passed.'],
+ ['{0} สามเหลี่ยม ({1}% ของงบ) {2} Draw calls Texture {3} MB เกินงบที่ตั้งไว้','{0} triangles ({1}% of budget), {2} draw calls, {3} MB of textures. Over budget.'],['{0} สามเหลี่ยม ({1}% ของงบ) {2} Draw calls Texture {3} MB','{0} triangles ({1}% of budget), {2} draw calls, {3} MB of textures.'],
+ ['โมเดลเกินงบแพลตฟอร์ม','The model is over the platform budget'],['ไฟล์ครบแล้ว รอลูกค้าตรวจรับ','All files are ready. Waiting for the customer to accept.'],
+ ['ขั้น {0} ล้มเหลว 2 ครั้ง: {1}','{0} failed twice: {1}'],['ขั้น {0} ล้มเหลว ({1}) กำลังลองใหม่อีกครั้ง','{0} failed ({1}). Trying once more.'],['ระบบผิดพลาดในขั้น {0}: {1}','System error in {0}: {1}'],['หลังจบขั้นตอน: {0}','After the step: {0}'],['ส่งต่อผู้เชี่ยวชาญ: {0}','Handed to a specialist: {0}'],
+ ['ไม่พบ Blender 5 ในเครื่องนี้','Blender 5 was not found on this computer'],['เกินเวลา {0} วินาที','Took longer than {0} s'],['Blender ปิดก่อนส่งผล (code {0})','Blender closed before it returned a result (code {0})'],
+ ['ตรวจ QA ซ้ำด้วยขั้นตอนปกติ • งานของลูกค้าไม่ถูกแก้','Repeating QA the normal way. The customer’s files stay untouched.'],['ทดสอบ QA: จงใจซ้อน UV จริงในรอบแรก แล้วดูว่าทีมแก้ได้ไหม • งานของลูกค้าไม่ถูกแก้','QA test: real UV overlaps added in round 1 to see whether the team repairs them. The customer’s files stay untouched.'],['ทดสอบ QA: จงใจซ้อน UV จริงทั้ง 3 รอบ เพื่อดูการส่งต่อผู้เชี่ยวชาญ • งานของลูกค้าไม่ถูกแก้','QA test: real UV overlaps added in all 3 rounds to check the hand-over to a specialist. The customer’s files stay untouched.'],
+ ['ทดสอบ QA: {0}','QA test: {0}'],['เริ่มทดสอบบนสำเนา {0}','Test started on copy {0}'],
+ ['ลูกค้าขอให้ทีมงานช่วยตรวจ','The customer asked for a person to check'],['ลูกค้าอนุมัติภาพแนวคิดแล้ว เริ่มงาน 3D ได้','The customer approved the concept. 3D work can start.'],['ลูกค้าตรวจรับงานเรียบร้อย','The customer accepted the work.'],['ลูกค้าทักท้วงผล QA','The customer disputes the QA result'],['ขอแก้ไขเกิน 3 รอบ','More than 3 change requests'],
+ ['ลูกค้าขอแก้รอบ {0}: {1}','Change request {0} from the customer: {1}'],['เอาออก 1 รายการ','1 item removed'],['สไตล์ → {0}','Style → {0}'],
+ ['TA ตรวจแล้ว สั่งคลี่ UV ใหม่และตรวจ QA ซ้ำ','Checked by a TA: unwrap the UVs again and repeat QA.'],['TA ตรวจแล้วรับผลนี้ได้ บันทึกเป็นการตัดสินโดยคน','Checked by a TA: result accepted and recorded as a human decision.'],['TA ตรวจแล้ว ส่งงานกลับเข้าสายการผลิต','Checked by a TA: back to production.'],
+ ['ส่งคำสั่งแล้ว','Command sent'],['สถานะงานเปลี่ยนแล้ว ลองใหม่อีกครั้ง','The task has moved on. Please try again.'],['ไม่พบงาน','Task not found'],['ไม่รู้จักคำสั่ง','Unknown command'],['ไม่รู้จักแบบทดสอบ','Unknown test'],['งานนี้ยังไม่มี Mesh ให้ทดสอบ','This task has no mesh to test yet'],['ใช้ได้เมื่องานหยุดที่ QA','Only for a task that stopped at QA'],['ใช้ได้เมื่องานลูกค้าหยุดที่ QA','Only for a customer task that stopped at QA'],['งานนี้หยุดที่ QA ให้เลือกแก้ UV หรือรับผลแทน','This task stopped at QA. Choose UV repair or accept the result.'],
+ ['{0}ชุดซานต้า','{0} in a Santa suit'],['{0} ใส่{1}','{0} in {1}']]
+const WORD={'UV ซ้อนกัน (%)':'UV overlap (%)','การยืดของ UV':'UV stretch','ความต่างความหนาแน่น Texel':'Texel density variation','UV Island ต่อ 1,000 หน้า':'UV islands per 1,000 tris','สัดส่วน Seam':'Seam ratio','พื้นที่ใช้งาน UV':'UV coverage','จำนวนสามเหลี่ยม':'Triangle count','ขนาด Texture (px)':'Texture size (px)','ขอบ Non-manifold':'Non-manifold edges','สัดส่วน Quad':'Quad ratio',
+ 'ความสูง (ซม.)':'height (cm)','จุด Pivot ห่างพื้น (ซม.)':'pivot above floor (cm)','แผ่น Texture ต่อ Material':'texture sheets per material','คลิปแอนิเมชัน':'animation clips','สามเหลี่ยม':'triangles','ชื่อกระดูกตรง':'bone names match','ยืนพัก':'idle','เดิน':'walk','วิ่ง':'run','โบกมือ':'wave','กระโดด':'jump','พจนานุกรม':'Dictionary',...NAMES}
+const thai=/[\u0E00-\u0E7F]/,rows=T.map(([a,b])=>[new RegExp('^'+a.split(/\{\d\}/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.*?)')+'$','s'),b])
+const words=Object.keys(WORD).sort((a,b)=>b.length-a.length)
+function en(s){
+ s=String(s??'').replace(/\u200b/g,'');if(!thai.test(s))return s
+ for(const[re,out]of rows){const m=re.exec(s);if(m)return out.replace(/\{(\d)\}/g,(_,n)=>en(m[+n+1])).replace(/(?<a>^|[^\d.,])1 (?<b>detail|clip|colour|part|bone|material)s\b/g,'$<a>1 $<b>')}
+ if(s.includes(', '))return s.split(', ').map(en).join(', ')
+ for(const w of words)if(s.includes(w))s=s.replaceAll(w,WORD[w])
+ return s
+}
+module.exports={en,thai,T,WORD}

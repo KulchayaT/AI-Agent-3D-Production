@@ -1,0 +1,13 @@
+# งานและภาพของลูกค้า ไม่ขึ้น Git
+Portal/data/
+Portal/jobs.json
+# ไฟล์ที่สร้างใหม่ได้
+Windows/
+StudioProject/A3PS/Binaries/
+StudioProject/A3PS/Intermediate/
+StudioProject/A3PS/DerivedDataCache/
+StudioProject/A3PS/Saved/
+node_modules/
+__pycache__/
+*.blend1
+*.log

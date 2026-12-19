@@ -1,0 +1,2689 @@
+{
+ "assets": {
+  "SM_StudioChair": {
+   "material": "PropA",
+   "category": "Furniture",
+   "triangles": 8700,
+   "source": "A1"
+  },
+  "SM_PencilPot": {
+   "material": "PropA",
+   "category": "Decor",
+   "triangles": 8700,
+   "source": "A0"
+  },
+  "SM_Pothos": {
+   "material": "PropA",
+   "category": "Decor",
+   "triangles": 8700,
+   "source": "A2"
+  },
+  "SM_Keyboard": {
+   "material": "PropA",
+   "category": "Tech",
+   "triangles": 4800,
+   "source": "A3"
+  },
+  "SM_DrawerUnit": {
+   "material": "PropA",
+   "category": "Furniture",
+   "triangles": 4800,
+   "source": "A5"
+  },
+  "SM_Books": {
+   "material": "PropA",
+   "category": "Decor",
+   "triangles": 4800,
+   "source": "A6"
+  },
+  "SM_Sketchbook": {
+   "material": "PropA",
+   "category": "Decor",
+   "triangles": 2100,
+   "source": "A7"
+  },
+  "SM_CatMug": {
+   "material": "PropA",
+   "category": "Decor",
+   "triangles": 2100,
+   "source": "A8"
+  },
+  "SM_TravelCup": {
+   "material": "PropA",
+   "category": "Decor",
+   "triangles": 2100,
+   "source": "A9"
+  },
+  "SM_SleepingCat": {
+   "material": "PropB",
+   "category": "Decor",
+   "triangles": 16500,
+   "source": "B0"
+  },
+  "SM_Fan": {
+   "material": "PropB",
+   "category": "Decor",
+   "triangles": 16500,
+   "source": "B1"
+  },
+  "SM_PenDisplay": {
+   "material": "PropB",
+   "category": "Tech",
+   "triangles": 16500,
+   "source": "B2"
+  },
+  "SM_LittleProducer": {
+   "material": "PropB",
+   "category": "Decor",
+   "triangles": 16500,
+   "source": "B3"
+  },
+  "SM_StudioBot": {
+   "material": "PropB",
+   "category": "Decor",
+   "triangles": 8500,
+   "source": "B4"
+  },
+  "SM_AngleLamp": {
+   "material": "PropB",
+   "category": "Decor",
+   "triangles": 8500,
+   "source": "B5"
+  },
+  "SM_CatFigure": {
+   "material": "PropB",
+   "category": "Decor",
+   "triangles": 8500,
+   "source": "B6"
+  },
+  "SM_PuppyCup": {
+   "material": "PropB",
+   "category": "Decor",
+   "triangles": 8500,
+   "source": "B7"
+  },
+  "SM_Kettle": {
+   "material": "PropB",
+   "category": "Decor",
+   "triangles": 8500,
+   "source": "B8"
+  },
+  "SM_OakDesktop": {
+   "material": "Studio",
+   "category": "Furniture",
+   "triangles": 512
+  },
+  "SM_DisplayStand": {
+   "material": "Studio",
+   "category": "Tech",
+   "triangles": 424
+  },
+  "SM_Screen_Art": {
+   "material": "Displays",
+   "category": "Tech",
+   "triangles": 2
+  },
+  "SM_Screen_Wire": {
+   "material": "Displays",
+   "category": "Tech",
+   "triangles": 2
+  },
+  "SM_Screen_Sculpt": {
+   "material": "Displays",
+   "category": "Tech",
+   "triangles": 2
+  },
+  "SM_Screen_Rig": {
+   "material": "Displays",
+   "category": "Tech",
+   "triangles": 2
+  },
+  "SM_Screen_UV": {
+   "material": "Displays",
+   "category": "Tech",
+   "triangles": 2
+  },
+  "SM_Screen_Nodes": {
+   "material": "Displays",
+   "category": "Tech",
+   "triangles": 2
+  },
+  "SM_Screen_World": {
+   "material": "Displays",
+   "category": "Tech",
+   "triangles": 2
+  },
+  "SM_Screen_Profile": {
+   "material": "Displays",
+   "category": "Tech",
+   "triangles": 2
+  },
+  "SM_Mouse": {
+   "material": "Studio",
+   "category": "Tech",
+   "triangles": 152
+  },
+  "SM_Wall": {
+   "material": "Studio",
+   "category": "Room",
+   "triangles": 132
+  },
+  "SM_Carpet": {
+   "material": "Studio",
+   "category": "Room",
+   "triangles": 12
+  },
+  "SM_StudioRug": {
+   "material": "Studio",
+   "category": "Room",
+   "triangles": 380
+  },
+  "SM_BrandPanel": {
+   "material": "Studio",
+   "category": "Room",
+   "triangles": 634
+  },
+  "SM_Quote": {
+   "material": "Studio",
+   "category": "Room",
+   "triangles": 62
+  },
+  "SM_ConceptBoard": {
+   "material": "Studio",
+   "category": "Room",
+   "triangles": 290
+  },
+  "SM_WindowBlinds": {
+   "material": "Studio",
+   "category": "Room",
+   "triangles": 1172
+  },
+  "SM_ServerRack": {
+   "material": "Studio",
+   "category": "Tech",
+   "triangles": 572
+  },
+  "SM_ServerLED": {
+   "material": "Displays",
+   "category": "Tech",
+   "triangles": 2
+  },
+  "SM_LowSideboard": {
+   "material": "Studio",
+   "category": "Furniture",
+   "triangles": 1232
+  },
+  "SM_Shelving": {
+   "material": "Studio",
+   "category": "Furniture",
+   "triangles": 540
+  },
+  "SM_BookRow": {
+   "material": "Studio",
+   "category": "Furniture",
+   "triangles": 1980
+  },
+  "SM_ArchiveBox": {
+   "material": "Studio",
+   "category": "Furniture",
+   "triangles": 240
+  },
+  "SM_PlantStand": {
+   "material": "Studio",
+   "category": "Furniture",
+   "triangles": 232
+  },
+  "SM_Counter": {
+   "material": "Studio",
+   "category": "Furniture",
+   "triangles": 244
+  },
+  "SM_PinNotes": {
+   "material": "Studio",
+   "category": "Furniture",
+   "triangles": 440
+  },
+  "SM_CoffeeTray": {
+   "material": "Studio",
+   "category": "Furniture",
+   "triangles": 300
+  },
+  "SM_Book": {
+   "material": "Studio",
+   "category": "Decor",
+   "triangles": 240
+  }
+ },
+ "actors": [
+  {
+   "asset": "SM_OakDesktop",
+   "zone": "01 Art Director",
+   "pos": [
+    188.463,
+    -412.058,
+    0
+   ],
+   "yaw": -133,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_StudioChair",
+   "zone": "01 Art Director",
+   "pos": [
+    135.806,
+    -362.954,
+    0
+   ],
+   "yaw": 47,
+   "scale": [
+    1.01,
+    1.01,
+    1.01
+   ]
+  },
+  {
+   "asset": "SM_DrawerUnit",
+   "zone": "01 Art Director",
+   "pos": [
+    146.812,
+    -455.257,
+    0
+   ],
+   "yaw": -133,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Mouse",
+   "zone": "01 Art Director",
+   "pos": [
+    191.272,
+    -370.923,
+    73
+   ],
+   "yaw": -133,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_PenDisplay",
+   "zone": "01 Art Director",
+   "pos": [
+    195.292,
+    -425.263,
+    73
+   ],
+   "yaw": -123,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Sketchbook",
+   "zone": "01 Art Director",
+   "pos": [
+    170.081,
+    -392.181,
+    73
+   ],
+   "yaw": -137,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_AngleLamp",
+   "zone": "01 Art Director",
+   "pos": [
+    144.044,
+    -477.287,
+    73
+   ],
+   "yaw": -129,
+   "scale": [
+    1.17,
+    1.17,
+    1.17
+   ]
+  },
+  {
+   "asset": "SM_PencilPot",
+   "zone": "01 Art Director",
+   "pos": [
+    234.355,
+    -368.711,
+    73
+   ],
+   "yaw": -133,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Books",
+   "zone": "01 Art Director",
+   "pos": [
+    122.489,
+    -447.616,
+    73
+   ],
+   "yaw": -138,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "01 Art Director",
+   "pos": [
+    260.576,
+    -369.918,
+    73
+   ],
+   "yaw": -115,
+   "scale": [
+    1.2,
+    1.2,
+    1.2
+   ]
+  },
+  {
+   "asset": "SM_OakDesktop",
+   "zone": "02 Modeler A",
+   "pos": [
+    282.328,
+    -166.603,
+    0
+   ],
+   "yaw": -98,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_StudioChair",
+   "zone": "02 Modeler A",
+   "pos": [
+    211.029,
+    -156.582,
+    0
+   ],
+   "yaw": 82,
+   "scale": [
+    1.01,
+    1.01,
+    1.01
+   ]
+  },
+  {
+   "asset": "SM_DrawerUnit",
+   "zone": "02 Modeler A",
+   "pos": [
+    272.988,
+    -225.88,
+    0
+   ],
+   "yaw": -98,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Mouse",
+   "zone": "02 Modeler A",
+   "pos": [
+    261.035,
+    -131.296,
+    73
+   ],
+   "yaw": -98,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Keyboard",
+   "zone": "02 Modeler A",
+   "pos": [
+    255.591,
+    -162.845,
+    73
+   ],
+   "yaw": -98,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_DisplayStand",
+   "zone": "02 Modeler A",
+   "pos": [
+    295.298,
+    -210.838,
+    73
+   ],
+   "yaw": -108,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Screen_Wire",
+   "zone": "02 Modeler A",
+   "pos": [
+    295.298,
+    -210.838,
+    73
+   ],
+   "yaw": -108,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_DisplayStand",
+   "zone": "02 Modeler A",
+   "pos": [
+    306.989,
+    -127.656,
+    73
+   ],
+   "yaw": -88,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Screen_UV",
+   "zone": "02 Modeler A",
+   "pos": [
+    306.989,
+    -127.656,
+    73
+   ],
+   "yaw": -88,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "02 Modeler A",
+   "pos": [
+    257.331,
+    -243.876,
+    73
+   ],
+   "yaw": -56,
+   "scale": [
+    0.86,
+    0.86,
+    0.86
+   ]
+  },
+  {
+   "asset": "SM_CatMug",
+   "zone": "02 Modeler A",
+   "pos": [
+    268.368,
+    -122.228,
+    73
+   ],
+   "yaw": -88,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Sketchbook",
+   "zone": "02 Modeler A",
+   "pos": [
+    267.036,
+    -95.785,
+    73
+   ],
+   "yaw": -87,
+   "scale": [
+    0.81,
+    0.81,
+    0.81
+   ]
+  },
+  {
+   "asset": "SM_CatFigure",
+   "zone": "02 Modeler A",
+   "pos": [
+    253.584,
+    -213.055,
+    73
+   ],
+   "yaw": -83,
+   "scale": [
+    1.07,
+    1.07,
+    1.07
+   ]
+  },
+  {
+   "asset": "SM_OakDesktop",
+   "zone": "03 Modeler B",
+   "pos": [
+    282.622,
+    99.212,
+    0
+   ],
+   "yaw": -84,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_StudioChair",
+   "zone": "03 Modeler B",
+   "pos": [
+    211.016,
+    91.686,
+    0
+   ],
+   "yaw": 96,
+   "scale": [
+    1.01,
+    1.01,
+    1.01
+   ]
+  },
+  {
+   "asset": "SM_DrawerUnit",
+   "zone": "03 Modeler B",
+   "pos": [
+    287.899,
+    39.437,
+    0
+   ],
+   "yaw": -84,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Mouse",
+   "zone": "03 Modeler B",
+   "pos": [
+    253.42,
+    128.319,
+    73
+   ],
+   "yaw": -84,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Keyboard",
+   "zone": "03 Modeler B",
+   "pos": [
+    255.77,
+    96.39,
+    73
+   ],
+   "yaw": -84,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_DisplayStand",
+   "zone": "03 Modeler B",
+   "pos": [
+    305.908,
+    59.429,
+    73
+   ],
+   "yaw": -94,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Screen_Sculpt",
+   "zone": "03 Modeler B",
+   "pos": [
+    305.908,
+    59.429,
+    73
+   ],
+   "yaw": -94,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_DisplayStand",
+   "zone": "03 Modeler B",
+   "pos": [
+    297.128,
+    142.968,
+    73
+   ],
+   "yaw": -74,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Screen_Wire",
+   "zone": "03 Modeler B",
+   "pos": [
+    297.128,
+    142.968,
+    73
+   ],
+   "yaw": -74,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "03 Modeler B",
+   "pos": [
+    260.232,
+    178.305,
+    73
+   ],
+   "yaw": 0,
+   "scale": [
+    0.86,
+    0.86,
+    0.86
+   ]
+  },
+  {
+   "asset": "SM_TravelCup",
+   "zone": "03 Modeler B",
+   "pos": [
+    258.341,
+    138.892,
+    73
+   ],
+   "yaw": -74,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Books",
+   "zone": "03 Modeler B",
+   "pos": [
+    273.525,
+    166.631,
+    73
+   ],
+   "yaw": -73,
+   "scale": [
+    0.81,
+    0.81,
+    0.81
+   ]
+  },
+  {
+   "asset": "SM_PencilPot",
+   "zone": "03 Modeler B",
+   "pos": [
+    277.007,
+    9.132,
+    73
+   ],
+   "yaw": -84,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_LittleProducer",
+   "zone": "03 Modeler B",
+   "pos": [
+    270.055,
+    65.715,
+    73
+   ],
+   "yaw": -89,
+   "scale": [
+    0.84,
+    0.84,
+    0.84
+   ]
+  },
+  {
+   "asset": "SM_OakDesktop",
+   "zone": "04 Modeler C",
+   "pos": [
+    186.623,
+    329.423,
+    0
+   ],
+   "yaw": -51,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_StudioChair",
+   "zone": "04 Modeler C",
+   "pos": [
+    130.669,
+    284.112,
+    0
+   ],
+   "yaw": 129,
+   "scale": [
+    1.01,
+    1.01,
+    1.01
+   ]
+  },
+  {
+   "asset": "SM_DrawerUnit",
+   "zone": "04 Modeler C",
+   "pos": [
+    223.605,
+    282.165,
+    0
+   ],
+   "yaw": -51,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Mouse",
+   "zone": "04 Modeler C",
+   "pos": [
+    146.279,
+    337.929,
+    73
+   ],
+   "yaw": -51,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Keyboard",
+   "zone": "04 Modeler C",
+   "pos": [
+    165.64,
+    312.431,
+    73
+   ],
+   "yaw": -51,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_DisplayStand",
+   "zone": "04 Modeler C",
+   "pos": [
+    227.82,
+    308.74,
+    73
+   ],
+   "yaw": -61,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Screen_UV",
+   "zone": "04 Modeler C",
+   "pos": [
+    227.82,
+    308.74,
+    73
+   ],
+   "yaw": -61,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_DisplayStand",
+   "zone": "04 Modeler C",
+   "pos": [
+    174.957,
+    374.02,
+    73
+   ],
+   "yaw": -41,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Screen_Sculpt",
+   "zone": "04 Modeler C",
+   "pos": [
+    174.957,
+    374.02,
+    73
+   ],
+   "yaw": -41,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "04 Modeler C",
+   "pos": [
+    226.089,
+    258.441,
+    73
+   ],
+   "yaw": 75,
+   "scale": [
+    0.86,
+    0.86,
+    0.86
+   ]
+  },
+  {
+   "asset": "SM_CatMug",
+   "zone": "04 Modeler C",
+   "pos": [
+    144.649,
+    349.477,
+    73
+   ],
+   "yaw": -41,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Sketchbook",
+   "zone": "04 Modeler C",
+   "pos": [
+    124.401,
+    366.536,
+    73
+   ],
+   "yaw": -40,
+   "scale": [
+    0.81,
+    0.81,
+    0.81
+   ]
+  },
+  {
+   "asset": "SM_StudioBot",
+   "zone": "04 Modeler C",
+   "pos": [
+    198.66,
+    274.833,
+    73
+   ],
+   "yaw": -62,
+   "scale": [
+    0.59,
+    0.59,
+    0.59
+   ]
+  },
+  {
+   "asset": "SM_OakDesktop",
+   "zone": "05 Modeler D",
+   "pos": [
+    22.859,
+    487.649,
+    0
+   ],
+   "yaw": -15,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_StudioChair",
+   "zone": "05 Modeler D",
+   "pos": [
+    4.224,
+    418.102,
+    0
+   ],
+   "yaw": 165,
+   "scale": [
+    1.01,
+    1.01,
+    1.01
+   ]
+  },
+  {
+   "asset": "SM_DrawerUnit",
+   "zone": "05 Modeler D",
+   "pos": [
+    80.555,
+    471.154,
+    0
+   ],
+   "yaw": -15,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Mouse",
+   "zone": "05 Modeler D",
+   "pos": [
+    -14.78,
+    470.817,
+    73
+   ],
+   "yaw": -15,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Keyboard",
+   "zone": "05 Modeler D",
+   "pos": [
+    15.87,
+    461.569,
+    73
+   ],
+   "yaw": -15,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_DisplayStand",
+   "zone": "05 Modeler D",
+   "pos": [
+    68.345,
+    495.131,
+    73
+   ],
+   "yaw": -25,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Screen_Rig",
+   "zone": "05 Modeler D",
+   "pos": [
+    68.345,
+    495.131,
+    73
+   ],
+   "yaw": -25,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_DisplayStand",
+   "zone": "05 Modeler D",
+   "pos": [
+    -12.793,
+    516.872,
+    73
+   ],
+   "yaw": -5,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Screen_Profile",
+   "zone": "05 Modeler D",
+   "pos": [
+    -12.793,
+    516.872,
+    73
+   ],
+   "yaw": -5,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "05 Modeler D",
+   "pos": [
+    -59.005,
+    495.09,
+    73
+   ],
+   "yaw": 153,
+   "scale": [
+    0.86,
+    0.86,
+    0.86
+   ]
+  },
+  {
+   "asset": "SM_TravelCup",
+   "zone": "05 Modeler D",
+   "pos": [
+    -22.887,
+    479.201,
+    73
+   ],
+   "yaw": -5,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Books",
+   "zone": "05 Modeler D",
+   "pos": [
+    -43.342,
+    503.317,
+    73
+   ],
+   "yaw": -4,
+   "scale": [
+    0.81,
+    0.81,
+    0.81
+   ]
+  },
+  {
+   "asset": "SM_PencilPot",
+   "zone": "05 Modeler D",
+   "pos": [
+    104.944,
+    450.125,
+    73
+   ],
+   "yaw": -15,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_PuppyCup",
+   "zone": "05 Modeler D",
+   "pos": [
+    79.571,
+    455.888,
+    73
+   ],
+   "yaw": -7,
+   "scale": [
+    1.2,
+    1.2,
+    1.2
+   ]
+  },
+  {
+   "asset": "SM_OakDesktop",
+   "zone": "06 Technical A",
+   "pos": [
+    -159.077,
+    -347.394,
+    0
+   ],
+   "yaw": -118,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_StudioChair",
+   "zone": "06 Technical A",
+   "pos": [
+    -222.649,
+    -313.592,
+    0
+   ],
+   "yaw": 62,
+   "scale": [
+    1.01,
+    1.01,
+    1.01
+   ]
+  },
+  {
+   "asset": "SM_DrawerUnit",
+   "zone": "06 Technical A",
+   "pos": [
+    -188.128,
+    -399.901,
+    0
+   ],
+   "yaw": -118,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Mouse",
+   "zone": "06 Technical A",
+   "pos": [
+    -167.01,
+    -306.933,
+    73
+   ],
+   "yaw": -118,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Keyboard",
+   "zone": "06 Technical A",
+   "pos": [
+    -182.916,
+    -334.718,
+    73
+   ],
+   "yaw": -118,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_DisplayStand",
+   "zone": "06 Technical A",
+   "pos": [
+    -179.522,
+    -413.537,
+    73
+   ],
+   "yaw": -140,
+   "scale": [
+    0.66,
+    0.66,
+    0.66
+   ]
+  },
+  {
+   "asset": "SM_Screen_UV",
+   "zone": "06 Technical A",
+   "pos": [
+    -179.522,
+    -413.537,
+    73
+   ],
+   "yaw": -140,
+   "scale": [
+    0.66,
+    0.66,
+    0.66
+   ]
+  },
+  {
+   "asset": "SM_DisplayStand",
+   "zone": "06 Technical A",
+   "pos": [
+    -137.003,
+    -359.13,
+    73
+   ],
+   "yaw": -118,
+   "scale": [
+    0.94,
+    0.94,
+    0.94
+   ]
+  },
+  {
+   "asset": "SM_Screen_Nodes",
+   "zone": "06 Technical A",
+   "pos": [
+    -137.003,
+    -359.13,
+    73
+   ],
+   "yaw": -118,
+   "scale": [
+    0.94,
+    0.94,
+    0.94
+   ]
+  },
+  {
+   "asset": "SM_DisplayStand",
+   "zone": "06 Technical A",
+   "pos": [
+    -115.674,
+    -293.456,
+    73
+   ],
+   "yaw": -96,
+   "scale": [
+    0.66,
+    0.66,
+    0.66
+   ]
+  },
+  {
+   "asset": "SM_Screen_Sculpt",
+   "zone": "06 Technical A",
+   "pos": [
+    -115.674,
+    -293.456,
+    73
+   ],
+   "yaw": -96,
+   "scale": [
+    0.66,
+    0.66,
+    0.66
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "06 Technical A",
+   "pos": [
+    -208.996,
+    -411.457,
+    73
+   ],
+   "yaw": 92,
+   "scale": [
+    1.07,
+    1.07,
+    1.07
+   ]
+  },
+  {
+   "asset": "SM_TravelCup",
+   "zone": "06 Technical A",
+   "pos": [
+    -157.018,
+    -300.92,
+    73
+   ],
+   "yaw": -108,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Sketchbook",
+   "zone": "06 Technical A",
+   "pos": [
+    -149.226,
+    -275.616,
+    73
+   ],
+   "yaw": -107,
+   "scale": [
+    0.81,
+    0.81,
+    0.81
+   ]
+  },
+  {
+   "asset": "SM_PencilPot",
+   "zone": "06 Technical A",
+   "pos": [
+    -196.264,
+    -385.382,
+    73
+   ],
+   "yaw": -118,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_AngleLamp",
+   "zone": "06 Technical A",
+   "pos": [
+    -178.204,
+    -432.359,
+    73
+   ],
+   "yaw": -91,
+   "scale": [
+    1.22,
+    1.22,
+    1.22
+   ]
+  },
+  {
+   "asset": "SM_OakDesktop",
+   "zone": "07 Technical B",
+   "pos": [
+    -183.244,
+    338.5,
+    0
+   ],
+   "yaw": -60,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_StudioChair",
+   "zone": "07 Technical B",
+   "pos": [
+    -245.598,
+    302.5,
+    0
+   ],
+   "yaw": 120,
+   "scale": [
+    1.01,
+    1.01,
+    1.01
+   ]
+  },
+  {
+   "asset": "SM_DrawerUnit",
+   "zone": "07 Technical B",
+   "pos": [
+    -154.11,
+    286.038,
+    0
+   ],
+   "yaw": -60,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Mouse",
+   "zone": "07 Technical B",
+   "pos": [
+    -221.761,
+    353.213,
+    73
+   ],
+   "yaw": -60,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Keyboard",
+   "zone": "07 Technical B",
+   "pos": [
+    -206.627,
+    325.0,
+    73
+   ],
+   "yaw": -60,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_DisplayStand",
+   "zone": "07 Technical B",
+   "pos": [
+    -137.986,
+    286.11,
+    73
+   ],
+   "yaw": -82,
+   "scale": [
+    0.66,
+    0.66,
+    0.66
+   ]
+  },
+  {
+   "asset": "SM_Screen_UV",
+   "zone": "07 Technical B",
+   "pos": [
+    -137.986,
+    286.11,
+    73
+   ],
+   "yaw": -82,
+   "scale": [
+    0.66,
+    0.66,
+    0.66
+   ]
+  },
+  {
+   "asset": "SM_DisplayStand",
+   "zone": "07 Technical B",
+   "pos": [
+    -161.594,
+    351.0,
+    73
+   ],
+   "yaw": -60,
+   "scale": [
+    0.94,
+    0.94,
+    0.94
+   ]
+  },
+  {
+   "asset": "SM_Screen_World",
+   "zone": "07 Technical B",
+   "pos": [
+    -161.594,
+    351.0,
+    73
+   ],
+   "yaw": -60,
+   "scale": [
+    0.94,
+    0.94,
+    0.94
+   ]
+  },
+  {
+   "asset": "SM_DisplayStand",
+   "zone": "07 Technical B",
+   "pos": [
+    -205.986,
+    403.89,
+    73
+   ],
+   "yaw": -38,
+   "scale": [
+    0.66,
+    0.66,
+    0.66
+   ]
+  },
+  {
+   "asset": "SM_Screen_Profile",
+   "zone": "07 Technical B",
+   "pos": [
+    -205.986,
+    403.89,
+    73
+   ],
+   "yaw": -38,
+   "scale": [
+    0.66,
+    0.66,
+    0.66
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "07 Technical B",
+   "pos": [
+    -235.869,
+    401.648,
+    73
+   ],
+   "yaw": 192,
+   "scale": [
+    1.07,
+    1.07,
+    1.07
+   ]
+  },
+  {
+   "asset": "SM_CatMug",
+   "zone": "07 Technical B",
+   "pos": [
+    -221.565,
+    364.873,
+    73
+   ],
+   "yaw": -50,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Books",
+   "zone": "07 Technical B",
+   "pos": [
+    -218.976,
+    396.39,
+    73
+   ],
+   "yaw": -49,
+   "scale": [
+    0.81,
+    0.81,
+    0.81
+   ]
+  },
+  {
+   "asset": "SM_PencilPot",
+   "zone": "07 Technical B",
+   "pos": [
+    -151.735,
+    253.924,
+    73
+   ],
+   "yaw": -60,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_LittleProducer",
+   "zone": "07 Technical B",
+   "pos": [
+    -175.261,
+    272.672,
+    73
+   ],
+   "yaw": -75,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Book",
+   "zone": "07 Technical B",
+   "pos": [
+    -172.091,
+    257.182,
+    73
+   ],
+   "yaw": -45,
+   "scale": [
+    0.65,
+    0.65,
+    0.65
+   ]
+  },
+  {
+   "asset": "SM_Wall",
+   "zone": "Room",
+   "pos": [
+    490,
+    0,
+    0
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Wall",
+   "zone": "Room",
+   "pos": [
+    0,
+    -599,
+    0
+   ],
+   "yaw": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Wall",
+   "zone": "Room",
+   "pos": [
+    0,
+    599,
+    0
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Carpet",
+   "zone": "Room",
+   "pos": [
+    -60,
+    0,
+    0
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_StudioRug",
+   "zone": "Room",
+   "pos": [
+    -181,
+    0,
+    0
+   ],
+   "yaw": -90,
+   "scale": [
+    1.09,
+    1.09,
+    1.09
+   ]
+  },
+  {
+   "asset": "SM_BrandPanel",
+   "zone": "Room",
+   "pos": [
+    474,
+    -11,
+    222
+   ],
+   "yaw": -90,
+   "scale": [
+    1.03,
+    1.03,
+    1.03
+   ]
+  },
+  {
+   "asset": "SM_WindowBlinds",
+   "zone": "Room",
+   "pos": [
+    481,
+    -316,
+    238
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_WindowBlinds",
+   "zone": "Room",
+   "pos": [
+    481,
+    -512,
+    238
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_ConceptBoard",
+   "zone": "Room",
+   "pos": [
+    199,
+    -581,
+    219
+   ],
+   "yaw": -180,
+   "scale": [
+    1.14,
+    1.14,
+    1.14
+   ]
+  },
+  {
+   "asset": "SM_Quote",
+   "zone": "Room",
+   "pos": [
+    179,
+    582,
+    224
+   ],
+   "yaw": 0,
+   "scale": [
+    0.97,
+    0.97,
+    0.97
+   ]
+  },
+  {
+   "asset": "SM_ServerRack",
+   "zone": "Server Room",
+   "pos": [
+    417,
+    237,
+    0
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_ServerLED",
+   "zone": "Server Room",
+   "pos": [
+    417,
+    237,
+    0
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_ArchiveBox",
+   "zone": "Server Room",
+   "pos": [
+    412,
+    242,
+    270
+   ],
+   "yaw": -90,
+   "scale": [
+    1.25,
+    1.25,
+    1.25
+   ]
+  },
+  {
+   "asset": "SM_ServerRack",
+   "zone": "Server Room",
+   "pos": [
+    417,
+    335,
+    0
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_ServerLED",
+   "zone": "Server Room",
+   "pos": [
+    417,
+    335,
+    0
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_ArchiveBox",
+   "zone": "Server Room",
+   "pos": [
+    412,
+    340,
+    270
+   ],
+   "yaw": -90,
+   "scale": [
+    1.25,
+    1.25,
+    1.25
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "Server Room",
+   "pos": [
+    408,
+    280,
+    270
+   ],
+   "yaw": -90,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "asset": "SM_LowSideboard",
+   "zone": "Back Office",
+   "pos": [
+    433,
+    -483,
+    0
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_LowSideboard",
+   "zone": "Back Office",
+   "pos": [
+    433,
+    -293,
+    0
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_LowSideboard",
+   "zone": "Back Office",
+   "pos": [
+    433,
+    -103,
+    0
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_LowSideboard",
+   "zone": "Back Office",
+   "pos": [
+    433,
+    87,
+    0
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "Back Office",
+   "pos": [
+    417,
+    -509,
+    93
+   ],
+   "yaw": -90,
+   "scale": [
+    3.48,
+    3.48,
+    3.48
+   ]
+  },
+  {
+   "asset": "SM_ArchiveBox",
+   "zone": "Back Office",
+   "pos": [
+    423,
+    -386,
+    93
+   ],
+   "yaw": -90,
+   "scale": [
+    1.4,
+    1.4,
+    1.4
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "Back Office",
+   "pos": [
+    432,
+    -311,
+    93
+   ],
+   "yaw": -90,
+   "scale": [
+    1.95,
+    1.95,
+    1.95
+   ]
+  },
+  {
+   "asset": "SM_Books",
+   "zone": "Back Office",
+   "pos": [
+    422,
+    -220,
+    93
+   ],
+   "yaw": -94,
+   "scale": [
+    1.61,
+    1.61,
+    1.61
+   ]
+  },
+  {
+   "asset": "SM_AngleLamp",
+   "zone": "Back Office",
+   "pos": [
+    414,
+    -167,
+    93
+   ],
+   "yaw": -78,
+   "scale": [
+    1.43,
+    1.43,
+    1.43
+   ]
+  },
+  {
+   "asset": "SM_StudioBot",
+   "zone": "Back Office",
+   "pos": [
+    405,
+    -81,
+    93
+   ],
+   "yaw": -90,
+   "scale": [
+    1.15,
+    1.15,
+    1.15
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "Back Office",
+   "pos": [
+    417,
+    -129,
+    93
+   ],
+   "yaw": -90,
+   "scale": [
+    0.91,
+    0.91,
+    0.91
+   ]
+  },
+  {
+   "asset": "SM_PinNotes",
+   "zone": "Back Office",
+   "pos": [
+    479,
+    -169,
+    207
+   ],
+   "yaw": -90,
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "asset": "SM_PencilPot",
+   "zone": "Back Office",
+   "pos": [
+    415,
+    94,
+    93
+   ],
+   "yaw": -90,
+   "scale": [
+    1.1,
+    1.1,
+    1.1
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "Back Office",
+   "pos": [
+    419,
+    143,
+    93
+   ],
+   "yaw": -90,
+   "scale": [
+    1.76,
+    1.76,
+    1.76
+   ]
+  },
+  {
+   "asset": "SM_TravelCup",
+   "zone": "Back Office",
+   "pos": [
+    427,
+    37,
+    93
+   ],
+   "yaw": -90,
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "asset": "SM_Shelving",
+   "zone": "Library",
+   "pos": [
+    401,
+    509,
+    0
+   ],
+   "yaw": -115,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_BookRow",
+   "zone": "Library",
+   "pos": [
+    402,
+    499,
+    10.5
+   ],
+   "yaw": -115,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_BookRow",
+   "zone": "Library",
+   "pos": [
+    402,
+    499,
+    81.5
+   ],
+   "yaw": -115,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "Library",
+   "pos": [
+    378,
+    567,
+    81.5
+   ],
+   "yaw": -115,
+   "scale": [
+    0.92,
+    0.92,
+    0.92
+   ]
+  },
+  {
+   "asset": "SM_BookRow",
+   "zone": "Library",
+   "pos": [
+    402,
+    499,
+    152.5
+   ],
+   "yaw": -115,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_BookRow",
+   "zone": "Library",
+   "pos": [
+    402,
+    499,
+    223.5
+   ],
+   "yaw": -115,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "Library",
+   "pos": [
+    378,
+    567,
+    223.5
+   ],
+   "yaw": -115,
+   "scale": [
+    0.92,
+    0.92,
+    0.92
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "Library",
+   "pos": [
+    384,
+    530,
+    294
+   ],
+   "yaw": -90,
+   "scale": [
+    1.38,
+    1.38,
+    1.38
+   ]
+  },
+  {
+   "asset": "SM_CatFigure",
+   "zone": "Library",
+   "pos": [
+    391,
+    470,
+    294
+   ],
+   "yaw": -90,
+   "scale": [
+    1.56,
+    1.56,
+    1.56
+   ]
+  },
+  {
+   "asset": "SM_LowSideboard",
+   "zone": "Library",
+   "pos": [
+    304,
+    415,
+    0
+   ],
+   "yaw": -114,
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  {
+   "asset": "SM_Fan",
+   "zone": "Library",
+   "pos": [
+    302,
+    397,
+    74.4
+   ],
+   "yaw": -102,
+   "scale": [
+    1.56,
+    1.56,
+    1.56
+   ]
+  },
+  {
+   "asset": "SM_ArchiveBox",
+   "zone": "Library",
+   "pos": [
+    305,
+    452,
+    74.4
+   ],
+   "yaw": -114,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "Library",
+   "pos": [
+    19,
+    -530,
+    0
+   ],
+   "yaw": -85,
+   "scale": [
+    3.1,
+    3.1,
+    3.1
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "Library",
+   "pos": [
+    -129,
+    520,
+    0
+   ],
+   "yaw": -76,
+   "scale": [
+    3.19,
+    3.19,
+    3.19
+   ]
+  },
+  {
+   "asset": "SM_SleepingCat",
+   "zone": "Lounge",
+   "pos": [
+    -343,
+    -162,
+    0
+   ],
+   "yaw": -98,
+   "scale": [
+    1.05,
+    1.05,
+    1.05
+   ]
+  },
+  {
+   "asset": "SM_Counter",
+   "zone": "Lounge",
+   "pos": [
+    -431,
+    -309,
+    0
+   ],
+   "yaw": -88,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "asset": "SM_StudioBot",
+   "zone": "Lounge",
+   "pos": [
+    -420,
+    -288,
+    110
+   ],
+   "yaw": -107,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "Lounge",
+   "pos": [
+    -425,
+    -225,
+    110
+   ],
+   "yaw": -90,
+   "scale": [
+    1.18,
+    1.18,
+    1.18
+   ]
+  },
+  {
+   "asset": "SM_Books",
+   "zone": "Lounge",
+   "pos": [
+    -423,
+    -363,
+    110
+   ],
+   "yaw": -94,
+   "scale": [
+    2.12,
+    2.12,
+    2.12
+   ]
+  },
+  {
+   "asset": "SM_Counter",
+   "zone": "Lounge",
+   "pos": [
+    -419,
+    361,
+    0
+   ],
+   "yaw": -103,
+   "scale": [
+    0.91,
+    0.91,
+    0.91
+   ]
+  },
+  {
+   "asset": "SM_CoffeeTray",
+   "zone": "Lounge",
+   "pos": [
+    -402,
+    327,
+    100.1
+   ],
+   "yaw": -97,
+   "scale": [
+    1.48,
+    1.48,
+    1.48
+   ]
+  },
+  {
+   "asset": "SM_Kettle",
+   "zone": "Lounge",
+   "pos": [
+    -401,
+    340,
+    102.6
+   ],
+   "yaw": -78,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "asset": "SM_CatMug",
+   "zone": "Lounge",
+   "pos": [
+    -405,
+    299,
+    102.6
+   ],
+   "yaw": -98,
+   "scale": [
+    1.21,
+    1.21,
+    1.21
+   ]
+  },
+  {
+   "asset": "SM_ArchiveBox",
+   "zone": "Lounge",
+   "pos": [
+    -426,
+    412,
+    100.1
+   ],
+   "yaw": -103,
+   "scale": [
+    1.45,
+    1.45,
+    1.45
+   ]
+  },
+  {
+   "asset": "SM_PuppyCup",
+   "zone": "Lounge",
+   "pos": [
+    -438,
+    404,
+    150
+   ],
+   "yaw": -88,
+   "scale": [
+    0.98,
+    0.98,
+    0.98
+   ]
+  },
+  {
+   "asset": "SM_Books",
+   "zone": "Back Office",
+   "pos": [
+    395,
+    -444,
+    93
+   ],
+   "yaw": -84,
+   "scale": [
+    1.8,
+    1.8,
+    1.8
+   ]
+  },
+  {
+   "asset": "SM_CatFigure",
+   "zone": "Back Office",
+   "pos": [
+    386,
+    -452,
+    132
+   ],
+   "yaw": -84,
+   "scale": [
+    1.2,
+    1.2,
+    1.2
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "Lounge",
+   "pos": [
+    -247,
+    -505,
+    0
+   ],
+   "yaw": -90,
+   "scale": [
+    4.8,
+    4.8,
+    4.8
+   ]
+  },
+  {
+   "asset": "SM_ArchiveBox",
+   "zone": "Lounge",
+   "pos": [
+    -131,
+    214,
+    0
+   ],
+   "yaw": -90,
+   "scale": [
+    1.1,
+    1.1,
+    1.1
+   ]
+  },
+  {
+   "asset": "SM_ArchiveBox",
+   "zone": "Lounge",
+   "pos": [
+    -131,
+    214,
+    38
+   ],
+   "yaw": -84,
+   "scale": [
+    1.05,
+    1.05,
+    1.05
+   ]
+  },
+  {
+   "asset": "SM_Books",
+   "zone": "Lounge",
+   "pos": [
+    -131,
+    214,
+    74
+   ],
+   "yaw": -80,
+   "scale": [
+    1.03,
+    1.03,
+    1.03
+   ]
+  },
+  {
+   "asset": "SM_Pothos",
+   "zone": "Back Office",
+   "pos": [
+    329,
+    -545,
+    0
+   ],
+   "yaw": -90,
+   "scale": [
+    3.52,
+    3.52,
+    3.52
+   ]
+  },
+  {
+   "asset": "SM_TravelCup",
+   "zone": "Library",
+   "pos": [
+    262,
+    463,
+    74.4
+   ],
+   "yaw": -81,
+   "scale": [
+    1.7,
+    1.7,
+    1.7
+   ]
+  }
+ ]
+}

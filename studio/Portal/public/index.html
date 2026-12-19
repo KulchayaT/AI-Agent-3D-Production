@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A3PS • 3D Production Studio</title><link rel="stylesheet" href="app.css">
+<header><div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.3"><path d="M3 10 18 2l15 8v16l-15 8-15-8zM3 10l15 8 15-8M18 18v16M10 14l15-8M10 14v9"/></svg>A3PS</div><nav><button id="studio" class="sel"><i data-i="cube"></i>Studio</button><button id="jobs"><i data-i="folder"></i>งานของฉัน</button></nav><div class="online" id="live" role="status"><b></b> กำลังเชื่อมต่อ</div><button class="badge" id="guide" title="วิธีใช้" aria-label="วิธีใช้">?</button></header>
+<main>
+<section class="side panel" id="form"></section>
+<section id="center">
+<div id="stage"><div class="label"><span class="tag" id="vtag"></span><h2 id="vname"></h2><span id="vinfo"></span></div>
+<div id="grid"></div><div class="disk"></div><div id="canvas"></div><div id="wait" hidden></div>
+<aside id="inspect" hidden><section><div class="title"><b>UV</b><small>คลิกเพื่อขยาย</small></div><button id="uvcard" aria-label="ขยายแผ่น UV"><canvas width="360" height="360"></canvas></button></section>
+<section id="matbox"><div class="title"><b>Material</b><small>แยกตาม PBR</small></div><div id="pbr"></div><small id="pbrnote"></small><div class="title parts"><b>ตามชิ้นส่วน</b><small id="matcount"></small></div><div id="balls"></div></section></aside>
+<div id="matinfo" hidden></div>
+<div id="tools"><button id="rotate" title="หมุนอัตโนมัติ" aria-label="หมุนอัตโนมัติ" data-i="rotate"></button><button id="wire" title="โครงตาข่าย" aria-label="โครงตาข่าย" data-i="wire"></button><button id="bone" title="แสดงกระดูก" aria-label="แสดงกระดูก" data-i="bone" hidden></button><button id="home" title="มุมเริ่มต้น" aria-label="มุมเริ่มต้น" data-i="home"></button></div>
+<div id="clips" hidden></div><div class="legend"><i data-i="mouse"></i> ลากเพื่อหมุน &nbsp; · &nbsp; เลื่อนเพื่อซูม</div></div>
+<div id="turn" hidden></div>
+</section>
+<section class="side panel" id="team"></section>
+</main>
+<dialog id="modal"></dialog>
+<dialog id="light"><div class="title"><h2>ตรวจแผ่น UV</h2><div class="bar2"><label><input type="checkbox" id="uvtex" checked> Texture</label><label><input type="checkbox" id="uvline" checked> เส้น UV</label><label id="uvovl"><input type="checkbox" id="uvbad" checked> จุดซ้อนทับ</label><button id="uvfit">พอดีจอ</button><button id="uvclose" aria-label="ปิด">✕</button></div></div><div id="uvmaps" aria-label="แผ่น PBR"></div><canvas id="uvbig"></canvas><div id="uvkeys"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="app.js"></script><script src="viewer.js"></script></html>
