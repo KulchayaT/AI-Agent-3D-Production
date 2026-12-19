@@ -13,7 +13,7 @@ from props import prop
 from measure import measure
 
 A = json.load(open(sys.argv[sys.argv.index('--')+1], encoding='utf8'))
-DIR, SPEC, STYLE = A['dir'], A.get('spec'), A.get('style', 'Chibi'); S = STYLES[STYLE]
+DIR, SPEC, STYLE = A['dir'], A.get('spec'), A.get('style', 'Chibi'); S = STYLES.get(STYLE, STYLES['Stylized'])
 path = lambda n: os.path.join(DIR, n)
 
 
@@ -475,7 +475,7 @@ def deliver():
         if pbr:  # how many different sheets each material really reads after the round trip
             got = [len({n.image.name for n in x.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image}) for o in ms for x in o.data.materials]; need = 3 if kind == 'glb' else 2; check(U+' แผ่น Texture ต่อ Material', min(got) >= need, min(got))
         if clips: check(U+' คลิปแอนิเมชัน', len(bpy.data.actions) >= clips, len(bpy.data.actions))
-    if pbr: pack_textures(t)
+    if pbr: pack_textures('unreal' if SPEC['kind'] == 'photo' else t)  # no rig choice tells us the engine, so both Normal maps go in
     return dict(checks=checks, ok=all(c['ok'] for c in checks), target=t, textures=pbr)
 
 
@@ -495,8 +495,10 @@ def sample():
     clear(); to_mesh(make_kit(A.get('detail', 1))); save(); return uv()
 
 
+STEPS = dict(concept=concept, reference=reference, mesh=mesh, uv=uv, qa=qa, rig=rig, anim=anim, deliver=deliver, palette=palette, sample=sample)
+if (SPEC or {}).get('kind') == 'photo': import photo; photo.W = globals(); STEPS.update(photo.STEPS)
 try:
-    t0 = time.time(); r = dict(concept=concept, reference=reference, mesh=mesh, uv=uv, qa=qa, rig=rig, anim=anim, deliver=deliver, palette=palette, sample=sample)[A['step']](); r['seconds'] = round(time.time()-t0, 1)
+    t0 = time.time(); r = STEPS[A['step']](); r['seconds'] = round(time.time()-t0, 1)
     print('\nA3PS_RESULT '+json.dumps(dict(ok=True, data=r)), flush=True)
 except Exception as e:
     traceback.print_exc(); print('\nA3PS_RESULT '+json.dumps(dict(ok=False, error='%s: %s' % (type(e).__name__, e))), flush=True)

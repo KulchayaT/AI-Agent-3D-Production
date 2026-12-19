@@ -1,5 +1,5 @@
 // Task store, queues and the production line. Every step is a real program run with its own step ID.
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{spawn}=require('node:child_process')
+const os=require('node:os'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{spawn}=require('node:child_process')
 const brief=require('./brief'),{assess,fields}=require('./qa'),{en}=require('./lang')
 const DATA=process.env.A3PS_DATA?path.resolve(process.env.A3PS_DATA):path.join(__dirname,'data'),TASKS=path.join(DATA,'tasks'),DB=path.join(DATA,'studio.json')
 fs.mkdirSync(TASKS,{recursive:true})
@@ -13,6 +13,7 @@ const SHORT=['PM','Art Director','Modeler A','Modeler B','Modeler C','Modeler D'
 const CAPACITY=2,BLENDERS=Math.max(1,Number(process.env.A3PS_BLENDERS)||3) // tasks one agent may hold, Blender programs at once
 const STAGE={ // key: [agent, number, percent, label, Thai, uses Blender, time limit in seconds]
  brief:[0,'01',5,'Brief','อ่านบรีฟและแปลงเป็นสเปก',false,200],concept:[1,'02',14,'Concept','เรนเดอร์ภาพ 3 มุมจากสเปก',true,180],reference:[2,'03',26,'Reference','ตรวจสัดส่วนภาพ 3 มุมและตั้งงบโมเดล',true,120],
+ shape:[3,'02',9,'Shape','ปั้นรูปทรงและสีจากภาพตัวอย่าง',false,900],
  mesh:[3,'04',36,'Mesh','ขึ้นรูป Quad Mesh',true,240],uv:[4,'05',52,'UV','คลี่ UV และอบ Texture',true,420],qa:[4,'06',62,'QA','วัดค่า UV จากไฟล์จริงและตัดสินด้วย ML กับเกณฑ์',true,180],rig:[5,'07',72,'Rig','สร้างกระดูกและผูกน้ำหนัก',true,240],anim:[5,'08',80,'Animation','สร้างท่าเคลื่อนไหว',true,240],
  import:[6,'09',88,'Import check','ส่งออก FBX/GLB แล้วเปิดกลับมาตรวจ',true,240],profile:[7,'10',94,'Profile','คำนวณงบเฟรมและหน่วยความจำ',false,30],
  info:[0,'01',5,'Need details','รอลูกค้าเพิ่มรายละเอียดบรีฟ'],approval:[1,'02',22,'Approval','รอลูกค้าอนุมัติภาพแนวคิด'],delivery:[0,'11',97,'Delivery','รอลูกค้าตรวจรับงาน'],complete:[0,'12',100,'Complete','ลูกค้าตรวจรับแล้ว'],review:[6,'00',0,'Human review','รอผู้เชี่ยวชาญตรวจสอบ'],tested:[4,'06',100,'QA test done','ทดสอบ QA เสร็จแล้ว']}
@@ -24,6 +25,9 @@ function findBlender(){
  const root=path.join(process.env.ProgramFiles||'C:/Program Files','Blender Foundation');if(!fs.existsSync(root))return null
  const v=fs.readdirSync(root).map(d=>[parseFloat(d.replace(/[^\d.]/g,'')),path.join(root,d,'blender.exe')]).filter(([n,f])=>n>=5&&fs.existsSync(f)).sort((a,b)=>b[0]-a[0]);return v[0]?.[1]||null
 }
+// Image-to-3D lives outside this folder because it is large: its own Python, TripoSG and the model weights
+const LAB=(process.env.A3PS_LAB||path.join(os.homedir(),'A3PS-Lab')).replace(/\\/g,'/'),SHAPE=['env/python.exe','TripoSG/triposg','weights/TripoSG/transformer/diffusion_pytorch_model.safetensors','weights/RMBG-1.4/model.safetensors'].every(f=>fs.existsSync(path.join(LAB,f)))
+const PHOTO='ตามภาพ',isPhoto=t=>t.source==='photo'
 const BLENDER=findBlender(),find=id=>db.tasks.find(t=>t.id===id),dirOf=t=>path.join(TASKS,t.id),running=new Map()
 const fmt=n=>Number(n).toLocaleString('en-US')
 
@@ -31,14 +35,14 @@ function chat(t,a,to,th,step){t.log.push({a,to,th,t:Date.now(),stage:t.stage,ste
 function enter(t,key){t.stage=key;t.at=Date.now();if(!WORK[key])t.paused=false;if(STAGE[key][2])t.p=STAGE[key][2];save()}
 /** Put a task in an agent's queue. The step ID is the audit trail: task / number-name-run. */
 function queue(t,key,args={}){
- const run=t.steps.filter(s=>s.key===key).length+1,s={id:`${t.id}/${STAGE[key][1]}-${key.toUpperCase()}-r${run}`,key,a:STAGE[key][0],status:'queued',q:Date.now(),s:0,e:0,tool:STAGE[key][5]?'Blender '+(BLENDER?.match(/Blender (\d[\d.]*)/)?.[1]||''):key==='brief'?'พจนานุกรม + Ollama '+brief.MODEL:'Node.js',args,out:null,error:null,tries:0}
+ const run=t.steps.filter(s=>s.key===key).length+1,s={id:`${t.id}/${STAGE[key][1]}-${key.toUpperCase()}-r${run}`,key,a:STAGE[key][0],status:'queued',q:Date.now(),s:0,e:0,tool:STAGE[key][5]?'Blender '+(BLENDER?.match(/Blender (\d[\d.]*)/)?.[1]||''):key==='shape'?'TripoSG (GPU)':key==='brief'?isPhoto(t)?'พจนานุกรม':'พจนานุกรม + Ollama '+brief.MODEL:'Node.js',args,out:null,error:null,tries:0}
  t.steps.push(s);enter(t,key);setImmediate(pump);return s
 }
 const current=t=>{const s=t.steps.at(-1);return s&&['queued','running'].includes(s.status)?s:null}
 const queued=()=>db.tasks.filter(t=>!t.paused).map(t=>[t,current(t)]).filter(([,s])=>s?.status==='queued').sort((a,b)=>a[1].q-b[1].q)
 function pump(){
  for(const[t,s]of queued()){
-  const live=[...running.values()];if(live.filter(x=>x.s.a===s.a).length>=CAPACITY||STAGE[s.key][5]&&live.filter(x=>STAGE[x.s.key][5]).length>=BLENDERS)continue
+  const live=[...running.values()];if(live.filter(x=>x.s.a===s.a).length>=CAPACITY||STAGE[s.key][5]&&live.filter(x=>STAGE[x.s.key][5]).length>=BLENDERS||s.key==='shape'&&live.some(x=>x.s.key==='shape'))continue // one graphics card, one shape at a time
   s.status='running';s.s=Date.now();t.at=s.s;save();const job={t,s};running.set(s.id,job)
   WORK[s.key](t,s,job).then(out=>{s.out=out;s.status='done'},e=>{s.error=String(e.message||e).slice(0,400);s.status='failed'}).then(()=>{
    s.e=Date.now();running.delete(s.id)
@@ -55,14 +59,18 @@ function toReview(t,why){t.returnTo=t.stage;t.why=why;enter(t,'review');chat(t,6
 
 /** One Blender program per step. Arguments, log and result stay in the task folder. */
 function blender(t,s,args,worker=s.key){
- const dir=dirOf(t),name=s.id.split('/')[1],file=path.join(dir,'steps',name+'.json');fs.mkdirSync(path.dirname(file),{recursive:true})
- fs.writeFileSync(file,JSON.stringify({step:worker,dir,spec:t.spec,style:t.style,platform:t.b.platform,rig:t.rig==='none'?null:t.rig,...args},null,1))
+ if(!BLENDER)return Promise.reject(Error('ไม่พบ Blender 5 ในเครื่องนี้'))
+ return program(t,s,{step:worker,dir:dirOf(t),spec:t.spec,style:t.style,platform:t.b.platform,rig:t.rig==='none'?null:t.rig,...args},BLENDER,f=>['-b','--factory-startup','--python',path.join(__dirname,'worker','worker.py'),'--',f],'Blender')
+}
+/** The picture becomes a shape on the graphics card. Nothing is sent out of this computer. */
+async function shape(t,s){if(!SHAPE)throw Error('ไม่พบชุด Image-to-3D ใน '+LAB);brief.cpu(true);try{await brief.unload();return await program(t,s,{lab:LAB,dir:dirOf(t).replace(/\\/g,'/'),image:t.ref,seed:t.seed},path.join(LAB,'env/python.exe'),f=>[path.join(__dirname,'worker','shape.py'),f],'TripoSG')}finally{brief.cpu(false)}}
+function program(t,s,input,exe,argv,label){
+ const dir=dirOf(t),name=s.id.split('/')[1],file=path.join(dir,'steps',name+'.json'),limit=STAGE[s.key][6]*(isPhoto(t)&&s.key==='mesh'?3:1);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(input,null,1))
  return new Promise((ok,no)=>{
-  if(!BLENDER)return no(Error('ไม่พบ Blender 5 ในเครื่องนี้'))
-  const p=spawn(BLENDER,['-b','--factory-startup','--python',path.join(__dirname,'worker','worker.py'),'--',file],{windowsHide:true,env:{...process.env,PYTHONIOENCODING:'utf-8'}});let log='',late=false
-  const timer=setTimeout(()=>{late=true;p.kill()},STAGE[s.key][6]*1000);for(const o of[p.stdout,p.stderr]){o.setEncoding('utf8');o.on('data',d=>{log+=d;if(log.length>4e5)log=log.slice(-2e5)})}
+  const p=spawn(exe,argv(file),{windowsHide:true,env:{...process.env,PYTHONIOENCODING:'utf-8',...(label==='TripoSG'?{PYTHONNOUSERSITE:'1',HF_HUB_OFFLINE:'1'}:{})}});let log='',late=false
+  const timer=setTimeout(()=>{late=true;p.kill()},limit*1000);for(const o of[p.stdout,p.stderr]){o.setEncoding('utf8');o.on('data',d=>{log+=d;if(log.length>4e5)log=log.slice(-2e5)})}
   p.on('error',e=>{clearTimeout(timer);no(e)});p.on('close',code=>{clearTimeout(timer);fs.writeFile(path.join(dir,'steps',name+'.log'),log,()=>{})
-   const line=log.split(/\r?\n/).filter(x=>x.startsWith('A3PS_RESULT ')).at(-1);if(late)return no(Error('เกินเวลา '+STAGE[s.key][6]+' วินาที'));if(!line)return no(Error('Blender ปิดก่อนส่งผล (code '+code+')'))
+   const line=log.split(/\r?\n/).filter(x=>x.startsWith('A3PS_RESULT ')).at(-1);if(late)return no(Error('เกินเวลา '+limit+' วินาที'));if(!line)return no(Error(label+' ปิดก่อนส่งผล (code '+code+')'))
    const r=JSON.parse(line.slice(12));r.ok?ok(r.data):no(Error(r.error))})
  })
 }
@@ -71,8 +79,8 @@ const glb=t=>path.join(dirOf(t),'model.glb'),last=(t,k)=>t.steps.findLast(s=>s.k
 function modelReady(t){if(!t.test){t.model=(t.model||0)+1;t.made=Date.now()}}
 
 const WORK={
- async brief(t,s){let pal=null;if(t.ref&&!t.palette)try{t.palette=(await blender(t,s,{image:t.ref},'palette')).colors}catch(e){t.palette=[]}return brief.understand(t.b.prompt,{role:t.b.asset_role,palette:t.palette})},
- concept:(t,s)=>blender(t,s,{version:t.ver}),
+ async brief(t,s){if(isPhoto(t))return brief.photo(t.b.prompt,t.b.asset_role);if(t.ref&&!t.palette)try{t.palette=(await blender(t,s,{image:t.ref},'palette')).colors}catch(e){t.palette=[]}return brief.understand(t.b.prompt,{role:t.b.asset_role,palette:t.palette})},
+ shape,concept:(t,s)=>blender(t,s,{version:t.ver}),
  reference:(t,s)=>blender(t,s,{version:t.ver}),
  mesh:(t,s)=>blender(t,s,{tri_budget:budget(t),detail:t.spec.kind==='prop'?1.5:1}),
  async uv(t,s){fs.copyFileSync(path.join(dirOf(t),'mesh.blend'),path.join(dirOf(t),'asset.blend'));return blender(t,s,{texture_res:texture(t),attempt:t.attempt,fix:t.fix||[],...(t.test&&(t.test.mode==='review'||t.test.mode==='repair'&&t.attempt===1)&&!t.test.fixed?{fault:'overlap'}:{})})},
@@ -87,6 +95,8 @@ const WORK={
 }
 const NEXT={
  brief(t,r,s){
+  if(isPhoto(t)){t.spec=r.spec;t.need=null;t.cannot=[];t.asked=r.asked;t.title=brief.title(r.spec);t.understood=[...(r.named?[{field:'subject',label:'ตัวแบบ',value:r.named,color:null,from:'rule',words:r.named}]:[]),{field:'shape',label:'รูปทรงและสี',value:'ตามภาพตัวอย่าง',color:null,from:'image',words:''}]
+   chat(t,0,3,'งานนี้ทำตามภาพตัวอย่างของลูกค้า ฝากปั้นรูปทรงจากภาพก่อน',s.id);if(r.asked.length)chat(t,0,3,`ข้อความ “${r.asked.join(', ')}” ไม่เปลี่ยนภาพ ทีมทำตามที่เห็นในภาพเท่านั้น`,s.id);queue(t,'shape');return}
   t.understood=r.spec?brief.describe(r.spec,r.src):[]
   if(r.need){t.need=r;enter(t,'info');chat(t,0,0,r.need==='cannot'?`ทีมยังสร้าง “${r.cannot.join(', ')}” ไม่ได้ ขอให้ลูกค้าเลือกจากรายการที่ทำได้`:'อ่านบรีฟแล้วยังไม่รู้ว่าต้องสร้างอะไร ขอรายละเอียดเพิ่มจากลูกค้า',s.id);return}
   t.spec=r.spec;t.need=null;t.cannot=r.cannot;t.title=brief.title(r.spec)
@@ -95,6 +105,7 @@ const NEXT={
   if(r.cannot.length)chat(t,0,1,`ส่วน “${r.cannot.join(', ')}” ทีมยังทำไม่ได้ ข้ามส่วนนี้ไปก่อน`,s.id)
   t.ver++;queue(t,'concept')
  },
+ shape(t,r,s){t.shape=r;chat(t,3,1,`ปั้นรูปทรงจากภาพเสร็จใน ${r.seconds} วินาที ${fmt(r.tris)} สามเหลี่ยม เงาตรงกับภาพ ${Math.round(100*r.view.iou)}% ภาพเห็นผิวโมเดล ${Math.round(r.seen_pct)}% ส่วนที่เหลือทีมเติมสีให้`,s.id);t.ver++;queue(t,'concept')},
  concept(t,r,s){t.concept={ver:t.ver,images:r.images};enter(t,'approval');chat(t,1,0,`เรนเดอร์ภาพหน้า ข้าง หลัง เวอร์ชัน ${t.ver} เสร็จใน ${r.seconds} วินาที ส่งให้ลูกค้าอนุมัติแล้ว`,s.id)},
  reference(t,r,s){if(!r.ok)return toReview(t,`ภาพ 3 มุมไม่ตรงกัน ความสูงต่าง ${r.height_diff_pct}% เงาหน้ากับหลังตรงกัน ${r.front_back_match_pct}%`);chat(t,2,3,`ภาพ 3 มุมตรงกัน ความสูงต่าง ${r.height_diff_pct}% เงาหน้ากับหลังตรงกัน ${r.front_back_match_pct}% ตั้งงบไว้ ${fmt(budget(t))} สามเหลี่ยม`,s.id);queue(t,'mesh')},
  mesh(t,r,s){fs.copyFileSync(path.join(dirOf(t),'asset.blend'),path.join(dirOf(t),'mesh.blend'));t.materials=r.materials;t.mesh=r;modelReady(t);t.attempt=1;t.fix=[];chat(t,3,4,`Mesh ${r.parts} ชิ้น ${fmt(r.tris)} สามเหลี่ยม (${Math.round(100*r.tris/r.budget)}% ของงบ) สูง ${r.height_cm} ซม. ${r.materials.length} Material ส่งต่อทำ UV`,s.id);queue(t,'uv')},
@@ -122,7 +133,8 @@ function create(b,client){
  if(typeof b.prompt!=='string'||!b.prompt.trim()||b.prompt.length>1500)bad('กรุณาระบุบรีฟไม่เกิน 1,500 ตัวอักษร')
  if(!['PC','Mobile','Console'].includes(b.platform)||!['npc_character','hero_character','prop'].includes(b.asset_role)||!Number.isInteger(b.fps)||b.fps<15||b.fps>240||!brief.STYLES.includes(b.style)||!RIGS[b.rig]||!Array.isArray(b.anims)||!b.anims.every(a=>Object.hasOwn(ANIMS,a)))bad('กรุณาตรวจแพลตฟอร์ม สไตล์ Rig และค่า FPS')
  const img=b.image?/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(b.image):null;if(b.image&&!img)bad('รูปไม่ถูกต้อง')
- const t={id:newId(),client,b:{prompt:b.prompt.trim(),platform:b.platform,asset_role:b.asset_role,fps:b.fps},style:b.style,rig:b.rig,anims:b.rig==='none'?[]:[...new Set(b.anims)],created:Date.now(),p:0,ver:0,revs:0,attempt:1,fix:[],steps:[],log:[],history:[],feedback:[],understood:[],title:'',test:null}
+ const photo=b.source==='photo';if(photo&&!img)bad('แนบภาพตัวอย่างก่อน จึงจะปั้นตามภาพได้');if(photo&&!SHAPE)bad('เครื่องนี้ยังไม่ได้ติดตั้งชุด Image-to-3D เลือก “ใช้เฉพาะสี” แทนได้')
+ const t={id:newId(),client,source:photo?'photo':'parts',seed:42,b:{prompt:b.prompt.trim(),platform:b.platform,asset_role:b.asset_role,fps:b.fps},style:photo?PHOTO:b.style,rig:photo?'none':b.rig,anims:photo||b.rig==='none'?[]:[...new Set(b.anims)],created:Date.now(),p:0,ver:0,revs:0,attempt:1,fix:[],steps:[],log:[],history:[],feedback:[],understood:[],title:'',test:null}
  fs.mkdirSync(dirOf(t),{recursive:true});if(img){t.ref='reference.'+(img[1]==='jpeg'?'jpg':img[1]);fs.writeFileSync(path.join(dirOf(t),t.ref),Buffer.from(img[2],'base64'))}
  db.tasks.unshift(t);db.focus=t.id;queue(t,'brief');return t
 }
@@ -131,8 +143,8 @@ function qaTest(src,mode){
  if(!['pass','repair','review'].includes(mode))throw Error('ไม่รู้จักแบบทดสอบ')
  if(src.test)src=find(src.test.of)||src
  if(!fs.existsSync(path.join(dirOf(src),'mesh.blend')))throw Error('งานนี้ยังไม่มี Mesh ให้ทดสอบ')
- const n=db.tasks.filter(x=>x.test?.of===src.id).length+1,t={...structuredClone({b:src.b,style:src.style,rig:src.rig,spec:src.spec,title:src.title,materials:src.materials,mesh:src.mesh}),id:src.id+'-T'+n,client:null,anims:[],created:Date.now(),p:0,ver:src.ver,revs:0,attempt:1,fix:[],steps:[],log:[],history:[],feedback:[],understood:[],test:{of:src.id,mode}}
- fs.mkdirSync(dirOf(t),{recursive:true});fs.copyFileSync(path.join(dirOf(src),'mesh.blend'),path.join(dirOf(t),'mesh.blend'));db.tasks.unshift(t);db.focus=t.id
+ const n=db.tasks.filter(x=>x.test?.of===src.id).length+1,t={...structuredClone({b:src.b,source:src.source||'parts',style:src.style,rig:src.rig,spec:src.spec,title:src.title,materials:src.materials,mesh:src.mesh}),id:src.id+'-T'+n,client:null,anims:[],created:Date.now(),p:0,ver:src.ver,revs:0,attempt:1,fix:[],steps:[],log:[],history:[],feedback:[],understood:[],test:{of:src.id,mode}}
+ fs.mkdirSync(dirOf(t),{recursive:true});fs.copyFileSync(path.join(dirOf(src),'mesh.blend'),path.join(dirOf(t),'mesh.blend'));if(isPhoto(src))for(const f of['shape.npz','shape_ref.png'])fs.copyFileSync(path.join(dirOf(src),f),path.join(dirOf(t),f));db.tasks.unshift(t);db.focus=t.id
  chat(t,0,4,{pass:'ตรวจ QA ซ้ำด้วยขั้นตอนปกติ',repair:'ทดสอบ QA: จงใจซ้อน UV จริงในรอบแรก แล้วดูว่าทีมแก้ได้ไหม',review:'ทดสอบ QA: จงใจซ้อน UV จริงทั้ง 3 รอบ เพื่อดูการส่งต่อผู้เชี่ยวชาญ'}[mode]+' • งานของลูกค้าไม่ถูกแก้');queue(t,'uv');return t
 }
 /** Why a change request cannot start, in words the customer can act on. */
@@ -145,7 +157,7 @@ function refuse(note,r){
  return 'ทีมยังไม่เข้าใจคำขอนี้ กรุณาระบุส่วนและสี เช่น “เปลี่ยนขนเป็นสีน้ำตาล” “หัวเล็กลง” “เอาหมวกออก”'+can
 }
 async function action(t,b,staff=false){
- const a=b.action,note=String(b.note||'').trim().slice(0,600),on=(...k)=>k.includes(t.stage),no=()=>{throw Error('สถานะงานเปลี่ยนแล้ว ลองใหม่อีกครั้ง')}
+ const reset=()=>Object.assign(t,{qa:null,fix:[],attempt:1,model:0,uvReady:false,maps:null,materials:null,checks:null,profile:null,clips:null,rigInfo:null}),a=b.action,note=String(b.note||'').trim().slice(0,600),on=(...k)=>k.includes(t.stage),no=()=>{throw Error('สถานะงานเปลี่ยนแล้ว ลองใหม่อีกครั้ง')}
  const keep=()=>t.feedback.push({action:a,note,step:t.steps.at(-1)?.id||t.id,t:Date.now()})
  if(a==='focus'){db.focus=t.id;save();return t}
  if(a==='pause'){if(on(...WAITING,...ENDED))no();t.paused=!t.paused;keep();save();pump();return t}
@@ -156,13 +168,19 @@ async function action(t,b,staff=false){
  if(a==='wrong_pass'){if(!on('delivery'))no();keep();toReview(t,'ลูกค้าทักท้วงผล QA');return t}
  if(a==='brief'){if(!on('info')||!note)no();keep();t.b.prompt=note;queue(t,'brief');return t}
  if(a==='revise'){
-  if(!on('approval','delivery'))no();if(!note)throw Error('ระบุสิ่งที่ต้องการแก้ก่อนส่ง');if(t.busy)throw Error('กำลังอ่านคำขอก่อนหน้า');t.busy=true
+  if(!on('approval','delivery'))no();if(!note)throw Error('ระบุสิ่งที่ต้องการแก้ก่อนส่ง');if(t.busy)throw Error('กำลังอ่านคำขอก่อนหน้า')
+  if(isPhoto(t)){ // the picture decides everything, so the only change is another attempt at the shape
+   if(!/ปั้นใหม่|ทำใหม่|ลองใหม่|อีก(?:แบบ|ครั้ง|รอบ|ที)|ไม่เหมือน|ไม่ตรง|\b(?:again|retry|another|redo)\b/i.test(note)){const why='งานนี้ทำตามภาพ ทีมยังแก้สีหรือเพิ่มเสื้อผ้าจากข้อความไม่ได้ ถ้าอยากได้รูปทรงอีกแบบจากภาพเดิมให้พิมพ์ “ปั้นใหม่” ถ้าอยากเปลี่ยนสีหรือชุด ให้สร้างงานใหม่ด้วยภาพที่แก้แล้ว งานยังไม่เริ่มแก้และไม่นับรอบ';t.feedback.push({action:a,note,refused:why,step:t.steps.at(-1)?.id||t.id,t:Date.now()});save();throw Error(why)}
+   keep();if(++t.revs>3){toReview(t,'ขอแก้ไขเกิน 3 รอบ');return t}
+   t.seed=42+t.revs*101;reset();t.shape=null;chat(t,0,3,`ลูกค้าขอแก้รอบ ${t.revs}: ปั้นรูปทรงจากภาพเดิมอีกแบบ`);queue(t,'shape');return t
+  }
+  t.busy=true
   try{
    const at=t.stage,r=await brief.change(note,t.spec,t.style);if(t.stage!==at)no()
    if(!r.changed.length&&!r.style){const why=refuse(note,r);t.feedback.push({action:a,note,refused:why,step:t.steps.at(-1)?.id||t.id,t:Date.now()});save();throw Error(why)}
    keep();if(++t.revs>3){toReview(t,'ขอแก้ไขเกิน 3 รอบ');return t}
    t.spec=r.spec;t.title=brief.title(r.spec);if(r.style)t.style=r.style;const list=brief.describe(r.spec,r.src,r.changed);for(const x of list){const i=t.understood.findIndex(y=>y.field===x.field);i<0?t.understood.push(x):t.understood[i]=x}
-   t.understood=t.understood.filter(x=>r.spec[x.field]!==false&&r.spec[x.field]!=null);Object.assign(t,{qa:null,fix:[],attempt:1,model:0,uvReady:false,maps:null,materials:null,checks:null,profile:null,clips:null,rigInfo:null});t.ver++
+   t.understood=t.understood.filter(x=>r.spec[x.field]!==false&&r.spec[x.field]!=null);reset();t.ver++
    chat(t,0,1,`ลูกค้าขอแก้รอบ ${t.revs}: ${[...list.map(x=>x.label+' → '+x.value),...r.changed.filter(k=>r.spec[k]===false||r.spec[k]==null).map(()=>'เอาออก 1 รายการ'),...(r.style?['สไตล์ → '+r.style]:[])].join(', ')}`);if(r.cannot.length)chat(t,0,1,`ส่วน “${r.cannot.join(', ')}” ทีมยังทำไม่ได้ ข้ามส่วนนี้ไปก่อน`);queue(t,'concept');return t
   }finally{t.busy=false}
  }
@@ -188,4 +206,4 @@ const trace=t=>({task:t.id,test_of:t.test?.of||null,prompt:t.b.prompt,settings:{
 // Steps that were running when the program closed start again
 for(const t of db.tasks){const s=t.steps.at(-1);if(s?.status==='running'){s.status='queued';s.s=0}t.busy=false}
 function start(){setImmediate(pump);setInterval(pump,1000).unref()}
-module.exports={db,find,create,action,qaTest,view,trace,stats,place,seen,online,start,save,current,AGENTS,SHORT,STAGE,WAITING,ENDED,ANIMS,RIGS,BLENDER,DATA,dirOf,fields}
+module.exports={SHAPE,db,find,create,action,qaTest,view,trace,stats,place,seen,online,start,save,current,AGENTS,SHORT,STAGE,WAITING,ENDED,ANIMS,RIGS,BLENDER,DATA,dirOf,fields}

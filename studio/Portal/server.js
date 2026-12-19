@@ -33,7 +33,7 @@ http.createServer(async(req,res)=>{
    b=JSON.parse(buf)
   }
   const id=String(b.id||r.split('/').at(-1)),t=S.find(id)
-  if(r==='/api/v1/health')return send({status:'ok',app:'A3PS',demo:true,version:4,blender:!!S.BLENDER,llm:await brief.llmReady(),model:brief.MODEL})
+  if(r==='/api/v1/health')return send({status:'ok',app:'A3PS',demo:true,version:5,blender:!!S.BLENDER,image3d:S.SHAPE,llm:await brief.llmReady(),model:brief.MODEL})
   if(r==='/api/v1/assets/assess'&&post)return send(assess({request_id:uid(),...b}))
   if(r==='/api/v1/presence'&&post){S.seen(b.client);const st=S.stats(),mine=S.db.tasks.filter(x=>x.client===b.client&&S.current(x)).map(x=>({id:x.id,...S.place(x)}));return send({online:st.online,working:st.working,waiting:st.waiting,agents:st.agents.map(a=>({running:a.running.length,queued:a.queued.length})),mine})}
   if(r==='/api/v1/jobs'){if(post){S.seen(b.client);return send(S.view(S.create(b,String(b.client||''))),202)}const c=u.searchParams.get('client');return send([...S.db.tasks.filter(x=>!x.test&&x.client===c).map(row),...legacy])}
@@ -51,4 +51,4 @@ http.createServer(async(req,res)=>{
   const p=r==='/'?'index.html':r.slice(1);if(!post&&/^[A-Za-z0-9_.\/-]+$/.test(p)&&!p.includes('..')&&mime[path.extname(p)]&&fs.existsSync(path.join(dir,p)))return file(path.join(dir,p))
   send({error:'Not found'},404)
  }catch(e){if(!res.headersSent)send({error:req.url==='/control'?en(e.message):e.message},400)}
-}).listen(port,'127.0.0.1',()=>{S.start();console.log('A3PS • http://'+base);console.log(S.BLENDER?'Blender: '+S.BLENDER:'Blender 5 was not found. Models cannot be built.');brief.llmReady().then(ok=>console.log(ok?'Language model: '+brief.MODEL+' (Ollama, local)':'Ollama is offline. The built-in dictionary reads the briefs.'))})
+}).listen(port,'127.0.0.1',()=>{S.start();console.log('A3PS • http://'+base);console.log(S.SHAPE?'Image-to-3D: TripoSG (local graphics card)':'Image-to-3D is not installed. Pictures give colours only.');console.log(S.BLENDER?'Blender: '+S.BLENDER:'Blender 5 was not found. Models cannot be built.');brief.llmReady().then(ok=>console.log(ok?'Language model: '+brief.MODEL+' (Ollama, local)':'Ollama is offline. The built-in dictionary reads the briefs.'))})
