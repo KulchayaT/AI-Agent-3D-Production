@@ -2,7 +2,7 @@ const {spawn}=require('node:child_process'),path=require('node:path')
 const url='http://127.0.0.1:8532/'
 async function start(){
  let running=false,old=false
- try{const r=await fetch(url+'api/v1/health',{signal:AbortSignal.timeout(1500)});const h=await r.json();running=h.demo===true;old=running&&!(h.version>=5)}catch{}
+ try{const r=await fetch(url+'api/v1/health',{signal:AbortSignal.timeout(1500)});const h=await r.json();running=h.demo===true;old=running&&!(h.version>=6)}catch{}
  if(old){console.error('An older A3PS is still running. Close its window (or press Ctrl+C in it), then open Start A3PS again.');process.exitCode=1;return}
  if(!running){require('./server');console.log('Keep this window open while using A3PS. Press Ctrl+C to stop.')}
  else console.log('A3PS is already online.')

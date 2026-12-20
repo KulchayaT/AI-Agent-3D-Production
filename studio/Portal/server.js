@@ -33,9 +33,10 @@ http.createServer(async(req,res)=>{
    b=JSON.parse(buf)
   }
   const id=String(b.id||r.split('/').at(-1)),t=S.find(id)
-  if(r==='/api/v1/health')return send({status:'ok',app:'A3PS',demo:true,version:5,blender:!!S.BLENDER,image3d:S.SHAPE,llm:await brief.llmReady(),model:brief.MODEL})
+  if(r==='/api/v1/health')return send({status:'ok',app:'A3PS',demo:true,version:6,quads:true,blender:!!S.BLENDER,image3d:S.SHAPE,llm:await brief.llmReady(),model:brief.MODEL})
   if(r==='/api/v1/assets/assess'&&post)return send(assess({request_id:uid(),...b}))
   if(r==='/api/v1/presence'&&post){S.seen(b.client);const st=S.stats(),mine=S.db.tasks.filter(x=>x.client===b.client&&S.current(x)).map(x=>({id:x.id,...S.place(x)}));return send({online:st.online,working:st.working,waiting:st.waiting,agents:st.agents.map(a=>({running:a.running.length,queued:a.queued.length})),mine})}
+  if(r==='/api/v1/estimate'&&post){if(!['PC','Mobile','Console'].includes(b.platform)||!['npc_character','hero_character','prop'].includes(b.asset_role))return send({error:'กรุณาตรวจแพลตฟอร์มและประเภทงาน'},400);return send(S.estimate(b))}
   if(r==='/api/v1/jobs'){if(post){S.seen(b.client);return send(S.view(S.create(b,String(b.client||''))),202)}const c=u.searchParams.get('client');return send([...S.db.tasks.filter(x=>!x.test&&x.client===c).map(row),...legacy])}
   if(r==='/api/v1/feedback'&&post){if(!t)return send({error:'ไม่พบงาน'},404);return send(S.view(await S.action(t,b)),201)}
   if(r.startsWith('/api/v1/trace/')&&!post){if(!t)return send({error:'ไม่พบงาน'},404);res.setHeader('Content-Disposition',`attachment; filename="${t.id}-trace.json"`);return send(S.trace(t))}

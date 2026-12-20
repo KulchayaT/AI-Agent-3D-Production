@@ -291,12 +291,23 @@ def reference():
 
 def mesh():
     budget, detail, tries = A['tri_budget'], A.get('detail', 1.0), []
+    if A.get('quads'):  # the customer chose a number: narrow down to the closest mesh that does not pass it
+        lo, hi, best = .2, 1.0, None
+        for _ in range(16):
+            clear(); n = tri_count(to_mesh(make_kit(detail)).data); tries.append([round(detail, 3), n])
+            if n <= budget*1.02:
+                if best is None or n > best[1]: best = (detail, n)
+                lo = detail; hi = max(hi, detail*2 if hi <= detail else hi)
+            else: hi = detail
+            if best and best[1] > budget*.95 or hi-lo < .004: break
+            detail = min(hi, max(lo, math.sqrt(lo*hi)))
+        detail = best[0] if best else .2; budget = max(budget*1.05, 0 if best else 1e9)
     for _ in range(24):  # the finest mesh that fits the budget
         clear(); ob = to_mesh(make_kit(detail)); n = tri_count(ob.data); tries.append([round(detail, 2), n])
         if n <= budget*.98: break
         detail *= .955 if n < budget*1.5 else math.sqrt(budget*1.25/n)
     final_materials(ob.data); export_glb(textured=False); save(); me = ob.data
-    return dict(tris=n, budget=budget, detail=round(detail, 2), tries=tries, parts=len(json.loads(ob['parts'])), quads=sum(len(p.vertices) == 4 for p in me.polygons), faces=len(me.polygons), height_cm=round(ob.dimensions.z*100, 1),
+    return dict(tris=n, budget=A['tri_budget'], target_quads=A.get('quads'), detail=round(detail, 2), tries=tries, parts=len(json.loads(ob['parts'])), quads=sum(len(p.vertices) == 4 for p in me.polygons), faces=len(me.polygons), height_cm=round(ob.dimensions.z*100, 1),
                 materials=[dict(name=m.name, label=m['label'], colors=json.loads(m['colors']), roughness=m['roughness'], metallic=m['metallic'], specular=m['specular']) for m in me.materials])
 
 

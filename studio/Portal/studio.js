@@ -65,7 +65,7 @@ function blender(t,s,args,worker=s.key){
 /** The picture becomes a shape on the graphics card. Nothing is sent out of this computer. */
 async function shape(t,s){if(!SHAPE)throw Error('ไม่พบชุด Image-to-3D ใน '+LAB);brief.cpu(true);try{await brief.unload();return await program(t,s,{lab:LAB,dir:dirOf(t).replace(/\\/g,'/'),image:t.ref,seed:t.seed},path.join(LAB,'env/python.exe'),f=>[path.join(__dirname,'worker','shape.py'),f],'TripoSG')}finally{brief.cpu(false)}}
 function program(t,s,input,exe,argv,label){
- const dir=dirOf(t),name=s.id.split('/')[1],file=path.join(dir,'steps',name+'.json'),limit=STAGE[s.key][6]*(isPhoto(t)&&s.key==='mesh'?3:1);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(input,null,1))
+ const dir=dirOf(t),name=s.id.split('/')[1],file=path.join(dir,'steps',name+'.json'),limit=STAGE[s.key][6]*(isPhoto(t)&&['mesh','concept'].includes(s.key)?3:(t.b.quads||0)>20000?2:1);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(input,null,1))
  return new Promise((ok,no)=>{
   const p=spawn(exe,argv(file),{windowsHide:true,env:{...process.env,PYTHONIOENCODING:'utf-8',...(label==='TripoSG'?{PYTHONNOUSERSITE:'1',HF_HUB_OFFLINE:'1'}:{})}});let log='',late=false
   const timer=setTimeout(()=>{late=true;p.kill()},limit*1000);for(const o of[p.stdout,p.stderr]){o.setEncoding('utf8');o.on('data',d=>{log+=d;if(log.length>4e5)log=log.slice(-2e5)})}
@@ -74,17 +74,27 @@ function program(t,s,input,exe,argv,label){
    const r=JSON.parse(line.slice(12));r.ok?ok(r.data):no(Error(r.error))})
  })
 }
-const budget=t=>Math.round((t.b.platform==='Mobile'?20000:50000)*({hero_character:1,npc_character:.6,prop:.4}[t.b.asset_role])),texture=t=>t.b.platform==='Mobile'?1024:2048
+const platformBudget=b=>Math.round((b.platform==='Mobile'?20000:50000)*({hero_character:1,npc_character:.6,prop:.4}[b.asset_role]))
+const budget=t=>t.b.quads?Math.round(t.b.quads*2.2):platformBudget(t.b),texture=t=>t.b.platform==='Mobile'?1024:2048
+/** How many quads a brief needs, before anything is built. The numbers come from measured test models; the real shape is measured again before approval. */
+const QUADS={person:[100,100000],prop:[5,5000]},KIT_MIN={person:6500,prop:4500},KIT_MIN_MOBILE={person:5500,prop:3500} // a kit model has many separate parts, and fewer quads than this cannot pass the UV check
+function estimate(b){
+ const prop=b.asset_role==='prop',who=prop?'prop':'person',photo=b.source==='photo',r=brief.read(String(b.prompt||'').slice(0,1500),b.asset_role),animal=!prop&&r.src.species&&!['human','elf','robot'].includes(r.out.species),max=QUADS[who][1],min=photo?QUADS[who][0]:(b.platform==='Mobile'?KIT_MIN_MOBILE:KIT_MIN)[who],plat=platformBudget(b)/2
+ const want=photo?prop?900:(animal?2000:4500)*(b.asset_role==='npc_character'?.8:1):prop?5000:9000,recommend=Math.max(min,Math.min(max,Math.round(Math.min(want,plat*.9)/100)*100)),n=Number(b.quads)||recommend
+ const level=n<recommend*.25?'very_low':n<recommend*.6?'low':n>plat?'high':'ok'
+ const why={very_low:prop?'ส่วนบาง เช่น หู ด้าม หรือขา จะหายไป และอาจเหลือเป็นทรงกล่องที่มีภาพแปะอยู่':'แขน ขา หู หรือใบหน้ามีโอกาสหายหรือเสียรูป',low:prop?'ขอบและส่วนบางจะบิ่นหรือเป็นเหลี่ยม':'มือ ผม หู และขอบเสื้อจะเป็นเหลี่ยมหรือแหว่ง',high:`เกินงบของ ${b.platform} สำหรับงานประเภทนี้ ซึ่งอยู่ที่ราว ${fmt(plat)} Quad เกมอาจช้าลงและใช้เวลาผลิตนานขึ้น`,ok:''}[level]
+ return {min,max,recommend,limit:plat,quads:n,level,why,basis:photo?(prop?'สิ่งของ':animal?'สัตว์':'คน')+'ที่ปั้นตามภาพ':prop?'สิ่งของจากชิ้นส่วน':'ตัวละครจากชิ้นส่วน'}
+}
 const glb=t=>path.join(dirOf(t),'model.glb'),last=(t,k)=>t.steps.findLast(s=>s.key===k&&s.status==='done')?.out
 function modelReady(t){if(!t.test){t.model=(t.model||0)+1;t.made=Date.now()}}
 
 const WORK={
  async brief(t,s){if(isPhoto(t))return brief.photo(t.b.prompt,t.b.asset_role);if(t.ref&&!t.palette)try{t.palette=(await blender(t,s,{image:t.ref},'palette')).colors}catch(e){t.palette=[]}return brief.understand(t.b.prompt,{role:t.b.asset_role,palette:t.palette})},
- shape,concept:(t,s)=>blender(t,s,{version:t.ver}),
+ shape,concept:(t,s)=>blender(t,s,{version:t.ver,advise:isPhoto(t)&&!!t.b.quads&&!t.advice}),
  reference:(t,s)=>blender(t,s,{version:t.ver}),
- mesh:(t,s)=>blender(t,s,{tri_budget:budget(t),detail:t.spec.kind==='prop'?1.5:1}),
+ mesh:(t,s)=>blender(t,s,{tri_budget:t.b.quads?t.b.quads*2:budget(t),quads:t.b.quads||null,detail:t.spec.kind==='prop'?1.5:1}),
  async uv(t,s){fs.copyFileSync(path.join(dirOf(t),'mesh.blend'),path.join(dirOf(t),'asset.blend'));return blender(t,s,{texture_res:texture(t),attempt:t.attempt,fix:t.fix||[],...(t.test&&(t.test.mode==='review'||t.test.mode==='repair'&&t.attempt===1)&&!t.test.fixed?{fault:'overlap'}:{})})},
- async qa(t,s){const m=await blender(t,s,{texture_res:texture(t)});return {...assess({features:m.features,context:t.b,attempt:t.attempt,request_id:s.id}),overlap_cells:m.overlap_cells.slice(0,900)}},
+ async qa(t,s){const m=await blender(t,s,{texture_res:texture(t)});return {...assess({features:m.features,context:{...t.b,small:isPhoto(t)&&!!t.b.quads},attempt:t.attempt,request_id:s.id}),overlap_cells:m.overlap_cells.slice(0,900)}},
  rig:(t,s)=>blender(t,s,{}),
  anim:(t,s)=>blender(t,s,{anims:t.anims}),
  import:(t,s)=>blender(t,s,{},'deliver'),
@@ -106,9 +116,9 @@ const NEXT={
   t.ver++;queue(t,'concept')
  },
  shape(t,r,s){t.shape=r;chat(t,3,1,`ปั้นรูปทรงจากภาพเสร็จใน ${r.seconds} วินาที ${fmt(r.tris)} สามเหลี่ยม เงาตรงกับภาพ ${Math.round(100*r.view.iou)}% ภาพเห็นผิวโมเดล ${Math.round(r.seen_pct)}% ส่วนที่เหลือทีมเติมสีให้`,s.id);t.ver++;queue(t,'concept')},
- concept(t,r,s){t.concept={ver:t.ver,images:r.images};enter(t,'approval');chat(t,1,0,`เรนเดอร์ภาพหน้า ข้าง หลัง เวอร์ชัน ${t.ver} เสร็จใน ${r.seconds} วินาที ส่งให้ลูกค้าอนุมัติแล้ว`,s.id)},
- reference(t,r,s){if(!r.ok)return toReview(t,`ภาพ 3 มุมไม่ตรงกัน ความสูงต่าง ${r.height_diff_pct}% เงาหน้ากับหลังตรงกัน ${r.front_back_match_pct}%`);chat(t,2,3,`ภาพ 3 มุมตรงกัน ความสูงต่าง ${r.height_diff_pct}% เงาหน้ากับหลังตรงกัน ${r.front_back_match_pct}% ตั้งงบไว้ ${fmt(budget(t))} สามเหลี่ยม`,s.id);queue(t,'mesh')},
- mesh(t,r,s){fs.copyFileSync(path.join(dirOf(t),'asset.blend'),path.join(dirOf(t),'mesh.blend'));t.materials=r.materials;t.mesh=r;modelReady(t);t.attempt=1;t.fix=[];chat(t,3,4,`Mesh ${r.parts} ชิ้น ${fmt(r.tris)} สามเหลี่ยม (${Math.round(100*r.tris/r.budget)}% ของงบ) สูง ${r.height_cm} ซม. ${r.materials.length} Material ส่งต่อทำ UV`,s.id);queue(t,'uv')},
+ concept(t,r,s){if(r.recommend){t.advice=Math.min(r.recommend,QUADS[t.b.asset_role==='prop'?'prop':'person'][1]);if(t.b.quads<t.advice*.75)chat(t,3,0,`วัดจากรูปทรงจริง ควรใช้ราว ${fmt(t.advice)} Quad แต่ลูกค้าเลือก ${fmt(t.b.quads)} Quad`,s.id)}t.concept={ver:t.ver,images:r.images};enter(t,'approval');chat(t,1,0,`เรนเดอร์ภาพหน้า ข้าง หลัง เวอร์ชัน ${t.ver} เสร็จใน ${r.seconds} วินาที ส่งให้ลูกค้าอนุมัติแล้ว`,s.id)},
+ reference(t,r,s){if(!r.ok)return toReview(t,`ภาพ 3 มุมไม่ตรงกัน ความสูงต่าง ${r.height_diff_pct}% เงาหน้ากับหลังตรงกัน ${r.front_back_match_pct}%`);chat(t,2,3,`ภาพ 3 มุมตรงกัน ความสูงต่าง ${r.height_diff_pct}% เงาหน้ากับหลังตรงกัน ${r.front_back_match_pct}% ${t.b.quads?`ลูกค้าเลือก ${fmt(t.b.quads)} Quad`:`ตั้งงบไว้ ${fmt(budget(t))} สามเหลี่ยม`}`,s.id);queue(t,'mesh')},
+ mesh(t,r,s){fs.copyFileSync(path.join(dirOf(t),'asset.blend'),path.join(dirOf(t),'mesh.blend'));t.materials=r.materials;t.mesh=r;modelReady(t);t.attempt=1;t.fix=[];chat(t,3,4,t.b.quads?`Mesh ได้ ${fmt(r.faces)} Quad จากที่เลือก ${fmt(t.b.quads)} สูง ${r.height_cm} ซม.${r.gap_pct!=null?` ต่างจากรูปทรงจริงไม่เกิน ${r.gap_pct}% ของขนาด`:''} ส่งต่อทำ UV`:`Mesh ${r.parts} ชิ้น ${fmt(r.tris)} สามเหลี่ยม (${Math.round(100*r.tris/r.budget)}% ของงบ) สูง ${r.height_cm} ซม. ${r.materials.length} Material ส่งต่อทำ UV`,s.id);queue(t,'uv')},
  uv(t,r,s){modelReady(t);t.uv=r;t.uvReady=true;t.maps=r.maps||null;chat(t,4,4,`คลี่ UV รอบ ${t.attempt} และอบ Texture PBR 6 แผ่น ${r.texture_res}px เสร็จใน ${r.seconds} วินาที${r.extra_cuts.length?` ตัดตะเข็บเพิ่ม ${r.extra_cuts.length} ชิ้น`:''} เข้าตรวจ QA`,s.id);queue(t,'qa')},
  qa(t,q,s){
   t.qa=q;t.history.push(q);const bad=q.issues.map(x=>x.name+' '+x.value).join(', '),pass=q.verdict==='PASS'&&q.status==='ok'
@@ -134,7 +144,8 @@ function create(b,client){
  if(!['PC','Mobile','Console'].includes(b.platform)||!['npc_character','hero_character','prop'].includes(b.asset_role)||!Number.isInteger(b.fps)||b.fps<15||b.fps>240||!brief.STYLES.includes(b.style)||!RIGS[b.rig]||!Array.isArray(b.anims)||!b.anims.every(a=>Object.hasOwn(ANIMS,a)))bad('กรุณาตรวจแพลตฟอร์ม สไตล์ Rig และค่า FPS')
  const img=b.image?/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(b.image):null;if(b.image&&!img)bad('รูปไม่ถูกต้อง')
  const photo=b.source==='photo';if(photo&&!img)bad('แนบภาพตัวอย่างก่อน จึงจะปั้นตามภาพได้');if(photo&&!SHAPE)bad('เครื่องนี้ยังไม่ได้ติดตั้งชุด Image-to-3D เลือก “ใช้เฉพาะสี” แทนได้')
- const t={id:newId(),client,source:photo?'photo':'parts',seed:42,b:{prompt:b.prompt.trim(),platform:b.platform,asset_role:b.asset_role,fps:b.fps},style:photo?PHOTO:b.style,rig:photo?'none':b.rig,anims:photo||b.rig==='none'?[]:[...new Set(b.anims)],created:Date.now(),p:0,ver:0,revs:0,attempt:1,fix:[],steps:[],log:[],history:[],feedback:[],understood:[],title:'',test:null}
+ const q=b.quads;if(q!=null){const e=estimate(b);if(!Number.isInteger(q)||q<e.min||q>e.max)bad(`จำนวน Quad ของงานนี้ต้องอยู่ระหว่าง ${fmt(e.min)} ถึง ${fmt(e.max)}`)}
+ const t={id:newId(),client,source:photo?'photo':'parts',seed:42,b:{prompt:b.prompt.trim(),platform:b.platform,asset_role:b.asset_role,fps:b.fps,...(q?{quads:q}:{})},style:photo?PHOTO:b.style,rig:photo?'none':b.rig,anims:photo||b.rig==='none'?[]:[...new Set(b.anims)],created:Date.now(),p:0,ver:0,revs:0,attempt:1,fix:[],steps:[],log:[],history:[],feedback:[],understood:[],title:'',test:null}
  fs.mkdirSync(dirOf(t),{recursive:true});if(img){t.ref='reference.'+(img[1]==='jpeg'?'jpg':img[1]);fs.writeFileSync(path.join(dirOf(t),t.ref),Buffer.from(img[2],'base64'))}
  db.tasks.unshift(t);db.focus=t.id;queue(t,'brief');return t
 }
@@ -163,6 +174,7 @@ async function action(t,b,staff=false){
  if(a==='pause'){if(on(...WAITING,...ENDED))no();t.paused=!t.paused;keep();save();pump();return t}
  if(a==='help'){if(on('review',...ENDED)||current(t)?.status==='running')throw Error(on('review',...ENDED)?'งานนี้ขอความช่วยเหลือไม่ได้':'กำลังทำขั้นตอนนี้อยู่ รอให้จบก่อนแล้วลองใหม่');const s=current(t);if(s){s.status='cancelled';s.e=Date.now()}keep();toReview(t,'ลูกค้าขอให้ทีมงานช่วยตรวจ');return t}
  if(a==='approve'){if(!on('approval'))no();keep();chat(t,0,2,'ลูกค้าอนุมัติภาพแนวคิดแล้ว เริ่มงาน 3D ได้');queue(t,'reference');return t}
+ if(a==='quads'){const n=Number(note),e=estimate({...t.b,source:t.source,quads:n});if(!on('approval')||!t.b.quads)no();if(!Number.isInteger(n)||n<e.min||n>e.max)throw Error(`จำนวน Quad ของงานนี้ต้องอยู่ระหว่าง ${fmt(e.min)} ถึง ${fmt(e.max)}`);keep();t.b.quads=n;t.at=Date.now();chat(t,0,3,`ลูกค้าเปลี่ยนเป็น ${fmt(n)} Quad`);return t}
  if(a==='accept'){if(!on('delivery'))no();keep();enter(t,'complete');chat(t,0,0,'ลูกค้าตรวจรับงานเรียบร้อย');return t}
  if(a==='rate'){if(!on('complete')||![1,2,3,4,5].includes(+note))no();keep();save();return t}
  if(a==='wrong_pass'){if(!on('delivery'))no();keep();toReview(t,'ลูกค้าทักท้วงผล QA');return t}
@@ -172,7 +184,7 @@ async function action(t,b,staff=false){
   if(isPhoto(t)){ // the picture decides everything, so the only change is another attempt at the shape
    if(!/ปั้นใหม่|ทำใหม่|ลองใหม่|อีก(?:แบบ|ครั้ง|รอบ|ที)|ไม่เหมือน|ไม่ตรง|\b(?:again|retry|another|redo)\b/i.test(note)){const why='งานนี้ทำตามภาพ ทีมยังแก้สีหรือเพิ่มเสื้อผ้าจากข้อความไม่ได้ ถ้าอยากได้รูปทรงอีกแบบจากภาพเดิมให้พิมพ์ “ปั้นใหม่” ถ้าอยากเปลี่ยนสีหรือชุด ให้สร้างงานใหม่ด้วยภาพที่แก้แล้ว งานยังไม่เริ่มแก้และไม่นับรอบ';t.feedback.push({action:a,note,refused:why,step:t.steps.at(-1)?.id||t.id,t:Date.now()});save();throw Error(why)}
    keep();if(++t.revs>3){toReview(t,'ขอแก้ไขเกิน 3 รอบ');return t}
-   t.seed=42+t.revs*101;reset();t.shape=null;chat(t,0,3,`ลูกค้าขอแก้รอบ ${t.revs}: ปั้นรูปทรงจากภาพเดิมอีกแบบ`);queue(t,'shape');return t
+   t.seed=42+t.revs*101;reset();t.shape=null;t.advice=null;chat(t,0,3,`ลูกค้าขอแก้รอบ ${t.revs}: ปั้นรูปทรงจากภาพเดิมอีกแบบ`);queue(t,'shape');return t
   }
   t.busy=true
   try{
@@ -206,4 +218,4 @@ const trace=t=>({task:t.id,test_of:t.test?.of||null,prompt:t.b.prompt,settings:{
 // Steps that were running when the program closed start again
 for(const t of db.tasks){const s=t.steps.at(-1);if(s?.status==='running'){s.status='queued';s.s=0}t.busy=false}
 function start(){setImmediate(pump);setInterval(pump,1000).unref()}
-module.exports={SHAPE,db,find,create,action,qaTest,view,trace,stats,place,seen,online,start,save,current,AGENTS,SHORT,STAGE,WAITING,ENDED,ANIMS,RIGS,BLENDER,DATA,dirOf,fields}
+module.exports={SHAPE,estimate,db,find,create,action,qaTest,view,trace,stats,place,seen,online,start,save,current,AGENTS,SHORT,STAGE,WAITING,ENDED,ANIMS,RIGS,BLENDER,DATA,dirOf,fields}
