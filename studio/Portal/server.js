@@ -28,12 +28,12 @@ http.createServer(async(req,res)=>{
   const u=new URL(req.url,'http://'+base),r=u.pathname,post=req.method==='POST';if(!post&&req.method!=='GET')return send({},405)
   let b={};if(post){
    const beacon=r==='/api/v1/leave';if(!beacon&&!req.headers['content-type']?.startsWith('application/json'))return send({},415)
-   let buf='',len=0;req.setEncoding('utf8');for await(const v of req){len+=v.length;if(len>4550000)return send({error:'ไฟล์ใหญ่เกินไป'},413);buf+=v}
+   let buf='',len=0;req.setEncoding('utf8');for await(const v of req){len+=v.length;if(len>27000000)return send({error:'ไฟล์ใหญ่เกินไป'},413);buf+=v}
    if(beacon){S.online.delete(buf);return send({})}
    b=JSON.parse(buf)
   }
   const id=String(b.id||r.split('/').at(-1)),t=S.find(id)
-  if(r==='/api/v1/health')return send({status:'ok',app:'A3PS',demo:true,version:6,quads:true,blender:!!S.BLENDER,image3d:S.SHAPE,llm:await brief.llmReady(),model:brief.MODEL})
+  if(r==='/api/v1/health')return send({status:'ok',app:'A3PS',demo:true,version:7,blender:!!S.BLENDER,image3d:S.SHAPE,llm:await brief.llmReady(),model:brief.MODEL})
   if(r==='/api/v1/assets/assess'&&post)return send(assess({request_id:uid(),...b}))
   if(r==='/api/v1/presence'&&post){S.seen(b.client);const st=S.stats(),mine=S.db.tasks.filter(x=>x.client===b.client&&S.current(x)).map(x=>({id:x.id,...S.place(x)}));return send({online:st.online,working:st.working,waiting:st.waiting,agents:st.agents.map(a=>({running:a.running.length,queued:a.queued.length})),mine})}
   if(r==='/api/v1/estimate'&&post){if(!['PC','Mobile','Console'].includes(b.platform)||!['npc_character','hero_character','prop'].includes(b.asset_role))return send({error:'กรุณาตรวจแพลตฟอร์มและประเภทงาน'},400);return send(S.estimate(b))}
@@ -47,7 +47,7 @@ http.createServer(async(req,res)=>{
    if(!t)throw Error('ไม่พบงาน');if(b.action==='qatest'){const n=S.qaTest(t,b.mode);return send({ok:true,id:n.id,message:soft('เริ่มทดสอบบนสำเนา '+n.id)})}
    await S.action(t,b,true);return send({ok:true,message:en('ส่งคำสั่งแล้ว')})
   }
-  const m=/^\/files\/(A3-\d{4,}-[0-9A-F]{4}(?:-T\d+)?)\/(concept_\d+_(?:front|side|back)\.png|model\.glb|model\.fbx|T_(?:BaseColor|Metallic|Roughness|Occlusion|Normal|Specular)\.png|textures\.zip|reference\.(?:png|jpg|webp))$/.exec(r)
+  const m=/^\/files\/(A3-\d{4,}-[0-9A-F]{4}(?:-T\d+)?)\/(concept_\d+_(?:front|side|back)\.png|model\.glb|model\.fbx|T_(?:BaseColor|Metallic|Roughness|Occlusion|Normal|Specular)\.png|textures\.zip|reference(?:_side|_back)?\.(?:png|jpg|webp))$/.exec(r)
   if(m&&!post){const x=S.find(m[1]),f=x&&path.join(S.dirOf(x),m[2]),dl=u.searchParams.has('dl');if(!x||!fs.existsSync(f)||(dl||['model.fbx','textures.zip'].includes(m[2]))&&!['delivery','complete'].includes(x.stage))return send({error:'ยังไม่มีไฟล์นี้'},404);return file(f,dl?m[1]+'_'+m[2]:'')}
   const p=r==='/'?'index.html':r.slice(1);if(!post&&/^[A-Za-z0-9_.\/-]+$/.test(p)&&!p.includes('..')&&mime[path.extname(p)]&&fs.existsSync(path.join(dir,p)))return file(path.join(dir,p))
   send({error:'Not found'},404)

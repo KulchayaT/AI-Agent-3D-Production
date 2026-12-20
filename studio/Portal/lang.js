@@ -2,6 +2,22 @@
 // Thai messages are the record; this file turns them into English, so tasks saved by earlier versions read in English too.
 const {NAMES}=require('./brief')
 const T=[ // Thai sentence, English sentence. {0} {1} … are the changing parts.
+ // version 2.2
+ ['งานนี้ใช้ภาพของลูกค้าโดยไม่วาดใหม่ ฝากตัดภาพเป็นมุมหน้า ข้าง หลัง','This task uses the customer’s own picture, never redrawn. Please cut it into front, side and back views.'],
+ ['ตัดภาพของลูกค้าได้ {0} มุม ตัวแบบสูง {1} พิกเซล ไม่มีการวาดใหม่ ส่งให้ลูกค้าตรวจมุมแล้ว','Cut the customer’s picture into {0} views. The subject is {1} pixels tall and nothing was redrawn. Sent to the customer to check.'],
+ ['ภาพมีรายละเอียดพอสำหรับ Texture {0}px เลือก {1}px ไฟล์จะใหญ่ขึ้นแต่ไม่คมขึ้น','The picture holds enough detail for a {0}px texture. At {1}px the file grows but looks no sharper.'],
+ ['ไม่มีภาพด้านหน้า','There is no front view'],['ต้องมีภาพด้านหน้า','A front view is needed'],
+ ['ตรวจภาพ {0} มุมแล้ว เงาหน้ากับหลังตรงกัน {1}% ลูกค้าเลือก {2} เริ่มปั้นรูปทรง','Checked {0} views: front and back outlines match {1}%. The customer chose {2}. Shaping starts.'],['ตรวจภาพ {0} มุมแล้ว ลูกค้าเลือก {1} เริ่มปั้นรูปทรง','Checked {0} views. The customer chose {1}. Shaping starts.'],
+ ['ภาพ 3 มุมตรงกัน ความสูงต่าง {0}% เงาหน้ากับหลังตรงกัน {1}% ลูกค้าเลือก {2}px','The three views match: height differs {0}%, front and back outlines match {1}%. The customer chose {2}.'],
+ ['ปั้นรูปทรงจากภาพเสร็จใน {0} วินาที {1} สามเหลี่ยม เงาตรงกับภาพ {2}% สีจากภาพจริงคลุมผิว {3}% ส่งต่อจัด Topology','Shaped from the picture in {0} s: {1} triangles. Outline matches the picture {2}%. Real picture colours cover {3}% of the surface. Over to topology.'],
+ ['Mesh ได้ {0} หน้า Quad เท่ากับ {1} สามเหลี่ยม จาก Max {2} สูง {3} ซม. ต่างจากรูปทรงจริงไม่เกิน {4}% ของขนาด ส่งต่อทำ UV','Mesh ready: {0} quad faces, which is {1} triangles of the {2} maximum, {3} cm tall, within {4}% of the real shape. Over to UV.'],['Mesh ได้ {0} หน้า Quad เท่ากับ {1} สามเหลี่ยม จาก Max {2} สูง {3} ซม. ส่งต่อทำ UV','Mesh ready: {0} quad faces, which is {1} triangles of the {2} maximum, {3} cm tall. Over to UV.'],
+ ['Mesh ได้ {0} สามเหลี่ยม จาก Max {1} สูง {2} ซม. ต่างจากรูปทรงจริงไม่เกิน {3}% ของขนาด ส่งต่อทำ UV','Mesh ready: {0} triangles of the {1} maximum, {2} cm tall, within {3}% of the real shape. Over to UV.'],['Mesh ได้ {0} สามเหลี่ยม จาก Max {1} สูง {2} ซม. ส่งต่อทำ UV','Mesh ready: {0} triangles of the {1} maximum, {2} cm tall. Over to UV.'],
+ ['ไม่ได้สั่ง Rig ตรวจความพร้อมแล้ว ผ่าน {0} ข้อ ทำ Rig ภายหลังได้','No rig was ordered. {0} readiness checks passed, so it can be rigged later.'],['ไม่ได้สั่ง Rig ตรวจความพร้อมแล้วพบ {0} ควรแก้ก่อนทำ Rig ภายหลัง','No rig was ordered. The readiness check found: {0}. Fix this before rigging later.'],['ฐานวางที่พื้น (ซม.) {0}','Base above floor (cm) {0}'],['จุดหมุนห่างกลางตัว (%) {0}','Pivot off centre (%) {0}'],['สเกลวัตถุ {0}','Object scale {0}'],['จุดลอย {0}','Loose points {0}'],['หน้าที่ไม่มีพื้นที่ {0}','Faces without area {0}'],['ขอบเปิด {0}','Open edges {0}'],
+ ['งานนี้เป็นสิ่งของ ไม่ต้องสร้างกระดูก ฝากตรวจความพร้อมของโมเดลแทน','This task is a prop and needs no skeleton. Please check the model instead.'],
+ ['งานนี้เริ่มก่อนเวอร์ชัน 2.2 ขอตัดภาพของลูกค้าใหม่โดยไม่วาดซ้ำ แล้วให้ลูกค้าตรวจมุมอีกครั้ง','This task began before version 2.2. The customer’s picture is cut again, without redrawing, and the customer checks the views once more.'],['ลูกค้ายืนยันมุมภาพแล้ว เริ่มงาน 3D ได้','The customer confirmed the views. 3D work can start.'],['ลูกค้าแก้มุมภาพเป็น {0}','The customer set the views to: {0}'],
+ ['ลูกค้าเปลี่ยนเป็น {0} ใช้รูปทรงเดิม เริ่มใหม่จากขั้น Mesh','The customer changed the output to {0}. The shape stays; work restarts at the mesh.'],['ลูกค้าเปลี่ยนเป็น {0}px','The customer changed the output to {0}.'],
+ ['Mesh เกิน Max ที่ลูกค้าเลือก','The mesh is above the customer’s maximum'],['ลดจำนวนสามเหลี่ยมตามที่เลือกไม่สำเร็จ','The mesh could not be reduced to the chosen number of triangles'],['ลดจำนวน Quad ตามที่เลือกไม่สำเร็จ ลองเพิ่มจำนวนหรือใช้แบบ Triangle','The chosen number of quads could not be reached. Try a higher number or triangles.'],['ลดจำนวน Topology ตามที่เลือกไม่สำเร็จ ลองเพิ่มจำนวน','The chosen number could not be reached. Try a higher one.'],['RMBG ปิดก่อนส่งผล (code {0})','The picture cutter closed before it returned a result (code {0})'],
+ ['งานนี้ปั้นจากภาพด้วยเวอร์ชันก่อน 2.2 จึงใช้คำสั่งนี้ไม่ได้ สร้างงานใหม่ด้วยภาพเดิมแทน','This picture task was built before version 2.2, so this command is not available. Create a new task with the same picture.'],
  ['บรีฟนี้คือ {0} สไตล์ {1} อ่านจากข้อความได้ {2} จุด{3} ฝากทำภาพ 3 มุมด้วย','The brief is: {0}, {1} style. {2} details read from the text{3}. Please render the three views.'],
  [' โมเดลภาษาเสริม {0} จุด ใช้สีจากรูป {1} จุด',', {0} from the language model, {1} colours from the picture'],[' โมเดลภาษาเสริม {0} จุด',', {0} more from the language model'],[' ใช้สีจากรูป {0} จุด',', {0} colours from the picture'],
  ['ทีมยังสร้าง “{0}” ไม่ได้ ขอให้ลูกค้าเลือกจากรายการที่ทำได้','We cannot build “{0}” yet. Asked the customer to choose from what we can make.'],['อ่านบรีฟแล้วยังไม่รู้ว่าต้องสร้างอะไร ขอรายละเอียดเพิ่มจากลูกค้า','The brief does not say what to build. Asked the customer for details.'],
@@ -30,7 +46,8 @@ const T=[ // Thai sentence, English sentence. {0} {1} … are the changing parts
  ['ลูกค้าขอแก้รอบ {0}: {1}','Change request {0} from the customer: {1}'],['เอาออก 1 รายการ','1 item removed'],['สไตล์ → {0}','Style → {0}'],
  ['TA ตรวจแล้ว สั่งคลี่ UV ใหม่และตรวจ QA ซ้ำ','Checked by a TA: unwrap the UVs again and repeat QA.'],['TA ตรวจแล้วรับผลนี้ได้ บันทึกเป็นการตัดสินโดยคน','Checked by a TA: result accepted and recorded as a human decision.'],['TA ตรวจแล้ว ส่งงานกลับเข้าสายการผลิต','Checked by a TA: back to production.'],
  ['ส่งคำสั่งแล้ว','Command sent'],['สถานะงานเปลี่ยนแล้ว ลองใหม่อีกครั้ง','The task has moved on. Please try again.'],['ไม่พบงาน','Task not found'],['ไม่รู้จักคำสั่ง','Unknown command'],['ไม่รู้จักแบบทดสอบ','Unknown test'],['งานนี้ยังไม่มี Mesh ให้ทดสอบ','This task has no mesh to test yet'],['ใช้ได้เมื่องานหยุดที่ QA','Only for a task that stopped at QA'],['ใช้ได้เมื่องานลูกค้าหยุดที่ QA','Only for a customer task that stopped at QA'],['งานนี้หยุดที่ QA ให้เลือกแก้ UV หรือรับผลแทน','This task stopped at QA. Choose UV repair or accept the result.'],
- ['{0}ชุดซานต้า','{0} in a Santa suit'],['{0} ใส่{1}','{0} in {1}']]
+ ['{0}ชุดซานต้า','{0} in a Santa suit'],['{0} ใส่{1}','{0} in {1}'],
+ ['หน้า','front'],['ข้าง','side'],['หลัง','back'],['{0} Max {1} สามเหลี่ยม Texture {2}px','{0}, at most {1} triangles, {2}px texture'],['{0} Max {1} สามเหลี่ยม Texture {2}','{0}, at most {1} triangles, {2}px texture']]
 const WORD={'UV ซ้อนกัน (%)':'UV overlap (%)','การยืดของ UV':'UV stretch','ความต่างความหนาแน่น Texel':'Texel density variation','UV Island ต่อ 1,000 หน้า':'UV islands per 1,000 tris','สัดส่วน Seam':'Seam ratio','พื้นที่ใช้งาน UV':'UV coverage','จำนวนสามเหลี่ยม':'Triangle count','ขนาด Texture (px)':'Texture size (px)','ขอบ Non-manifold':'Non-manifold edges','สัดส่วน Quad':'Quad ratio',
  'ความสูง (ซม.)':'height (cm)','จุด Pivot ห่างพื้น (ซม.)':'pivot above floor (cm)','แผ่น Texture ต่อ Material':'texture sheets per material','คลิปแอนิเมชัน':'animation clips','สามเหลี่ยม':'triangles','ชื่อกระดูกตรง':'bone names match','ยืนพัก':'idle','เดิน':'walk','วิ่ง':'run','โบกมือ':'wave','กระโดด':'jump','พจนานุกรม':'Dictionary',...NAMES}
 const thai=/[\u0E00-\u0E7F]/,rows=T.map(([a,b])=>[new RegExp('^'+a.split(/\{\d\}/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.*?)')+'$','s'),b])
@@ -40,6 +57,6 @@ function en(s){
  for(const[re,out]of rows){const m=re.exec(s);if(m)return out.replace(/\{(\d)\}/g,(_,n)=>en(m[+n+1])).replace(/(?<a>^|[^\d.,])1 (?<b>detail|clip|colour|part|bone|material)s\b/g,'$<a>1 $<b>')}
  if(s.includes(', '))return s.split(', ').map(en).join(', ')
  for(const w of words)if(s.includes(w))s=s.replaceAll(w,WORD[w])
- return s
+ return s.replace(/สี(?=[a-z])/g,'')
 }
 module.exports={en,thai,T,WORD}

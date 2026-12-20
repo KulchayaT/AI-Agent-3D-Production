@@ -181,9 +181,11 @@ async function change(text,spec,style,useModel=true){
  if(next.species!==spec.species&&FUR[next.species]&&!o.fur){next.fur=FUR[next.species];next.hair_style='none'}
  return {spec:next,changed,src,style:r.style&&r.style!==style?r.style:null,cannot:r.cannot,known:[...new Set([...r.known,...(r.style?[r.style]:[]),...Object.values(src).map(x=>x.words).filter(Boolean)])],model}
 }
+const person=text=>hits(text,[PERSON,MAN]).length>0
 /** A model shaped from the picture: the text only names the subject. Everything else it asks for is listed back to the customer. */
 function photo(text,role){
- const r=read(text,role),{species,prop,kind,...rest}=r.out,named=r.src.species?TH[species]:r.src.prop?TH[prop]:''
+ const r=read(text,role);if(person(text)&&r.src.species)r.out.species='human' // a woman with cat headphones is not a cat
+ const {species,prop,kind,...rest}=r.out,named=r.src.species?TH[species]:r.src.prop?TH[prop]:''
  return {spec:{kind:'photo',size:1,subject:r.src.species?species:r.src.prop?prop:null},src:{},cannot:[],asked:[...new Set(describe(rest,r.src).filter(x=>x.field!=='tune'&&!hits(x.words,[...JOBS,PERSON,MAN,ANY]).length).map(x=>x.words).filter(Boolean))],named}
 }
 const isHex=v=>typeof v==='string'&&v[0]==='#'
@@ -199,4 +201,4 @@ const NAMES={...Object.fromEntries(Object.entries(COLORS).map(([k,v])=>{const a=
 const titleEn=s=>{if(s.kind==='photo')return s.subject?plain(s.subject)[0].toUpperCase()+plain(s.subject).slice(1)+' from a picture':'Model from a picture';const a=s.kind==='prop'?plain(s.prop):plain(s.species)+(s.santa?' in a Santa suit':s.top&&s.top!=='none'?' in '+({armor:'armor',dress:'a dress',robe:'a robe',suit:'a suit',tshirt:'a T-shirt'}[s.top]||'a '+plain(s.top)):'');return a[0].toUpperCase()+a.slice(1)}
 /** Free the graphics memory that the language model holds, before the image-to-3D program starts. It loads again on the next brief. */
 const unload=()=>ollama('/api/generate',{model:MODEL,keep_alive:0},4000).catch(()=>{})
-module.exports={photo,unload,cpu,NAMES,titleEn,STYLES,understand,change,describe,title,catalog,llmReady,read,MODEL}
+module.exports={photo,person,unload,cpu,NAMES,titleEn,STYLES,understand,change,describe,title,catalog,llmReady,read,MODEL}

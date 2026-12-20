@@ -290,24 +290,22 @@ def reference():
 
 
 def mesh():
-    budget, detail, tries = A['tri_budget'], A.get('detail', 1.0), []
-    if A.get('quads'):  # the customer chose a number: narrow down to the closest mesh that does not pass it
-        lo, hi, best = .2, 1.0, None
-        for _ in range(16):
-            clear(); n = tri_count(to_mesh(make_kit(detail)).data); tries.append([round(detail, 3), n])
-            if n <= budget*1.02:
-                if best is None or n > best[1]: best = (detail, n)
-                lo = detail; hi = max(hi, detail*2 if hi <= detail else hi)
-            else: hi = detail
-            if best and best[1] > budget*.95 or hi-lo < .004: break
-            detail = min(hi, max(lo, math.sqrt(lo*hi)))
-        detail = best[0] if best else .2; budget = max(budget*1.05, 0 if best else 1e9)
-    for _ in range(24):  # the finest mesh that fits the budget
-        clear(); ob = to_mesh(make_kit(detail)); n = tri_count(ob.data); tries.append([round(detail, 2), n])
-        if n <= budget*.98: break
-        detail *= .955 if n < budget*1.5 else math.sqrt(budget*1.25/n)
+    """A['max_tris'] is a hard limit: look for the finest mesh that stays under it."""
+    most, detail, tries, lo, hi, best = A['max_tris'], A.get('detail', 1.0), [], .2, 1.0, None
+    for _ in range(18):
+        clear(); n = tri_count(to_mesh(make_kit(detail)).data); tries.append([round(detail, 3), n])
+        if n <= most:
+            if best is None or n > best[1]: best = (detail, n)
+            lo = detail; hi = max(hi, detail*2 if hi <= detail else hi)
+        else: hi = detail
+        if best and best[1] > most*.95 or hi-lo < .004: break
+        detail = min(hi, max(lo, math.sqrt(lo*hi)))
+    if not best: raise RuntimeError('ลดจำนวน Topology ตามที่เลือกไม่สำเร็จ ลองเพิ่มจำนวน')
+    detail = best[0]; clear(); ob = to_mesh(make_kit(detail))
+    if A.get('topology') == 'tri': bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(ob.data); bm.free()
+    n = tri_count(ob.data)
     final_materials(ob.data); export_glb(textured=False); save(); me = ob.data
-    return dict(tris=n, budget=A['tri_budget'], target_quads=A.get('quads'), detail=round(detail, 2), tries=tries, parts=len(json.loads(ob['parts'])), quads=sum(len(p.vertices) == 4 for p in me.polygons), faces=len(me.polygons), height_cm=round(ob.dimensions.z*100, 1),
+    return dict(tris=n, budget=most, max_tris=most, topology=A.get('topology', 'quad'), detail=round(detail, 2), tries=tries, parts=len(json.loads(ob['parts'])), quads=sum(len(p.vertices) == 4 for p in me.polygons), faces=len(me.polygons), height_cm=round(ob.dimensions.z*100, 1),
                 materials=[dict(name=m.name, label=m['label'], colors=json.loads(m['colors']), roughness=m['roughness'], metallic=m['metallic'], specular=m['specular']) for m in me.materials])
 
 
@@ -418,6 +416,14 @@ def rig():
 CLIPS = {'idle': 60, 'walk': 30, 'run': 20, 'wave': 60, 'jump': 40}
 
 
+def ready():
+    """No skeleton was ordered. Check what a rigger would need, so the file can be rigged later without repair."""
+    ob = load(); me = ob.data; bm = bmesh.new(); bm.from_mesh(me); V = np.array([v.co[:] for v in bm.verts]); size = float(np.ptp(V, 0).max()); mid = (V.min(0)+V.max(0))/2
+    loose = sum(not v.link_faces for v in bm.verts); flat = sum(f.calc_area() < 1e-12*size*size for f in bm.faces); open_ = sum(len(e.link_faces) != 2 for e in bm.edges); bm.free(); ok = lambda n, v, good: dict(name=n, value=v, ok=bool(good))
+    out = [ok('ฐานวางที่พื้น (ซม.)', round(float(V[:, 2].min())*100, 2), abs(V[:, 2].min()) < .01*size), ok('จุดหมุนห่างกลางตัว (%)', round(float(np.hypot(mid[0], mid[1])/size*100), 1), np.hypot(mid[0], mid[1]) < .2*size), ok('สเกลวัตถุ', [round(x, 3) for x in ob.scale], all(abs(x-1) < 1e-4 for x in ob.scale)), ok('จุดลอย', loose, loose == 0), ok('หน้าที่ไม่มีพื้นที่', flat, flat <= .002*len(me.polygons)), ok('ขอบเปิด', open_, True)]
+    return dict(checks=out, ok=all(x['ok'] for x in out))
+
+
 def anim():
     ob = load(); t = A['rig']; rg = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); rest = 48 if t == 'unreal' else 0; rg.animation_data_clear()
     for a in list(bpy.data.actions): bpy.data.actions.remove(a)
@@ -506,7 +512,7 @@ def sample():
     clear(); to_mesh(make_kit(A.get('detail', 1))); save(); return uv()
 
 
-STEPS = dict(concept=concept, reference=reference, mesh=mesh, uv=uv, qa=qa, rig=rig, anim=anim, deliver=deliver, palette=palette, sample=sample)
+STEPS = dict(concept=concept, reference=reference, mesh=mesh, uv=uv, qa=qa, rig=rig, ready=ready, anim=anim, deliver=deliver, palette=palette, sample=sample)
 if (SPEC or {}).get('kind') == 'photo': import photo; photo.W = globals(); STEPS.update(photo.STEPS)
 try:
     t0 = time.time(); r = STEPS[A['step']](); r['seconds'] = round(time.time()-t0, 1)
