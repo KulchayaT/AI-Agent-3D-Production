@@ -2,6 +2,8 @@
 // Thai messages are the record; this file turns them into English, so tasks saved by earlier versions read in English too.
 const {NAMES}=require('./brief')
 const T=[ // Thai sentence, English sentence. {0} {1} … are the changing parts.
+ // version 2.3
+ ['Mesh ได้ {0} หน้า Quad เท่ากับ {1} สามเหลี่ยม จาก Max {2} สูง {3} ซม. ต่างจากรูปทรงจริงไม่เกิน {4}% ของขนาด เครื่องมือจัดแถว Quad ใช้กับรูปทรงนี้ไม่ได้ จึงรวมสามเหลี่ยมเป็นคู่แทน ได้ Quad {5}% แถวไม่ต่อเนื่องเท่าแบบปกติ ส่งต่อทำ UV','Mesh ready: {0} quad faces, which is {1} triangles of the {2} maximum, {3} cm tall, within {4}% of the real shape. The quad layout tool could not handle this shape, so triangles were paired into quads instead: {5}% quads, with shorter rows than usual. Over to UV.'],
  // version 2.2
  ['งานนี้ใช้ภาพของลูกค้าโดยไม่วาดใหม่ ฝากตัดภาพเป็นมุมหน้า ข้าง หลัง','This task uses the customer’s own picture, never redrawn. Please cut it into front, side and back views.'],
  ['ตัดภาพของลูกค้าได้ {0} มุม ตัวแบบสูง {1} พิกเซล ไม่มีการวาดใหม่ ส่งให้ลูกค้าตรวจมุมแล้ว','Cut the customer’s picture into {0} views. The subject is {1} pixels tall and nothing was redrawn. Sent to the customer to check.'],
@@ -48,7 +50,7 @@ const T=[ // Thai sentence, English sentence. {0} {1} … are the changing parts
  ['ส่งคำสั่งแล้ว','Command sent'],['สถานะงานเปลี่ยนแล้ว ลองใหม่อีกครั้ง','The task has moved on. Please try again.'],['ไม่พบงาน','Task not found'],['ไม่รู้จักคำสั่ง','Unknown command'],['ไม่รู้จักแบบทดสอบ','Unknown test'],['งานนี้ยังไม่มี Mesh ให้ทดสอบ','This task has no mesh to test yet'],['ใช้ได้เมื่องานหยุดที่ QA','Only for a task that stopped at QA'],['ใช้ได้เมื่องานลูกค้าหยุดที่ QA','Only for a customer task that stopped at QA'],['งานนี้หยุดที่ QA ให้เลือกแก้ UV หรือรับผลแทน','This task stopped at QA. Choose UV repair or accept the result.'],
  ['{0}ชุดซานต้า','{0} in a Santa suit'],['{0} ใส่{1}','{0} in {1}'],
  ['หน้า','front'],['ข้าง','side'],['หลัง','back'],['{0} Max {1} สามเหลี่ยม Texture {2}px','{0}, at most {1} triangles, {2}px texture'],['{0} Max {1} สามเหลี่ยม Texture {2}','{0}, at most {1} triangles, {2}px texture']]
-const WORD={'UV ซ้อนกัน (%)':'UV overlap (%)','การยืดของ UV':'UV stretch','ความต่างความหนาแน่น Texel':'Texel density variation','UV Island ต่อ 1,000 หน้า':'UV islands per 1,000 tris','สัดส่วน Seam':'Seam ratio','พื้นที่ใช้งาน UV':'UV coverage','จำนวนสามเหลี่ยม':'Triangle count','ขนาด Texture (px)':'Texture size (px)','ขอบ Non-manifold':'Non-manifold edges','สัดส่วน Quad':'Quad ratio',
+const WORD={'รอยแยกที่ดูเหมือนติดกัน':'Hidden cracks','ความยาวแถว Quad เฉลี่ย (หน้า)':'Mean quad row length (faces)','UV ซ้อนกัน (%)':'UV overlap (%)','การยืดของ UV':'UV stretch','ความต่างความหนาแน่น Texel':'Texel density variation','UV Island ต่อ 1,000 หน้า':'UV islands per 1,000 tris','สัดส่วน Seam':'Seam ratio','พื้นที่ใช้งาน UV':'UV coverage','จำนวนสามเหลี่ยม':'Triangle count','ขนาด Texture (px)':'Texture size (px)','ขอบ Non-manifold':'Non-manifold edges','สัดส่วน Quad':'Quad ratio',
  'ความสูง (ซม.)':'height (cm)','จุด Pivot ห่างพื้น (ซม.)':'pivot above floor (cm)','แผ่น Texture ต่อ Material':'texture sheets per material','คลิปแอนิเมชัน':'animation clips','สามเหลี่ยม':'triangles','ชื่อกระดูกตรง':'bone names match','ยืนพัก':'idle','เดิน':'walk','วิ่ง':'run','โบกมือ':'wave','กระโดด':'jump','พจนานุกรม':'Dictionary',...NAMES}
 const thai=/[\u0E00-\u0E7F]/,rows=T.map(([a,b])=>[new RegExp('^'+a.split(/\{\d\}/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.*?)')+'$','s'),b])
 const words=Object.keys(WORD).sort((a,b)=>b.length-a.length)

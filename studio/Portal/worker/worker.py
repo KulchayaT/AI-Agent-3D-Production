@@ -11,6 +11,7 @@ from kit import Kit, STYLES, ROLE_INFO, MOBILE, SPECULAR, RELIEF, lin, mix
 from character import character
 from props import prop
 from measure import measure
+import topo
 
 A = json.load(open(sys.argv[sys.argv.index('--')+1], encoding='utf8'))
 DIR, SPEC, STYLE = A['dir'], A.get('spec'), A.get('style', 'Chibi'); S = STYLES.get(STYLE, STYLES['Stylized'])
@@ -371,7 +372,7 @@ def uv():
 
 
 def qa():
-    ob = load(); f, cells = measure(ob.data, A['texture_res']); return dict(features=f, overlap_cells=cells)
+    ob = load(); f, cells = measure(ob.data, A['texture_res'], rows=True); return dict(features=f, overlap_cells=cells)
 
 
 BONES = dict(
@@ -420,7 +421,8 @@ def ready():
     """No skeleton was ordered. Check what a rigger would need, so the file can be rigged later without repair."""
     ob = load(); me = ob.data; bm = bmesh.new(); bm.from_mesh(me); V = np.array([v.co[:] for v in bm.verts]); size = float(np.ptp(V, 0).max()); mid = (V.min(0)+V.max(0))/2
     loose = sum(not v.link_faces for v in bm.verts); flat = sum(f.calc_area() < 1e-12*size*size for f in bm.faces); open_ = sum(len(e.link_faces) != 2 for e in bm.edges); bm.free(); ok = lambda n, v, good: dict(name=n, value=v, ok=bool(good))
-    out = [ok('ฐานวางที่พื้น (ซม.)', round(float(V[:, 2].min())*100, 2), abs(V[:, 2].min()) < .01*size), ok('จุดหมุนห่างกลางตัว (%)', round(float(np.hypot(mid[0], mid[1])/size*100), 1), np.hypot(mid[0], mid[1]) < .2*size), ok('สเกลวัตถุ', [round(x, 3) for x in ob.scale], all(abs(x-1) < 1e-4 for x in ob.scale)), ok('จุดลอย', loose, loose == 0), ok('หน้าที่ไม่มีพื้นที่', flat, flat <= .002*len(me.polygons)), ok('ขอบเปิด', open_, True)]
+    cracks = topo.cracked(np.array([v.co[:] for v in me.vertices]), [p.vertices[:] for p in me.polygons], size)  # QuadGPT's test weld: two edges in one place split the skin when it bends
+    out = [ok('ฐานวางที่พื้น (ซม.)', round(float(V[:, 2].min())*100, 2), abs(V[:, 2].min()) < .01*size), ok('จุดหมุนห่างกลางตัว (%)', round(float(np.hypot(mid[0], mid[1])/size*100), 1), np.hypot(mid[0], mid[1]) < .2*size), ok('สเกลวัตถุ', [round(x, 3) for x in ob.scale], all(abs(x-1) < 1e-4 for x in ob.scale)), ok('จุดลอย', loose, loose == 0), ok('หน้าที่ไม่มีพื้นที่', flat, flat <= .002*len(me.polygons)), ok('ขอบเปิด', open_, True), ok('รอยแยกที่ดูเหมือนติดกัน', cracks, cracks == 0)]
     return dict(checks=out, ok=all(x['ok'] for x in out))
 
 

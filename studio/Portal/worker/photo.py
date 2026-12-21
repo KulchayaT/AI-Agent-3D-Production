@@ -5,6 +5,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 from mathutils.bvhtree import BVHTree
+import topo
 GOOD = 2.5  # percent of the size: above this, ears, hands and hems visibly change
 W = {}  # the worker's own functions and settings
 ROUGH, SPEC = .72, .4  # one picture does not show how shiny a surface is, so these are plain starting values
@@ -168,7 +169,7 @@ def remesh(src, n, pts, rounds=5):
         o = src.copy(); o.data = src.data.copy(); bpy.context.scene.collection.objects.link(o); active(o)
         try: bpy.ops.object.quadriflow_remesh(use_mesh_symmetry=False, use_preserve_sharp=False, use_preserve_boundary=False, smooth_normals=False, mode='FACES', target_faces=max(4, int(aim)), seed=seed); k = len(o.data.polygons)
         except RuntimeError: k = 0
-        if k: tidy(o.data); k = len(o.data.polygons); k = W['tri_count'](o.data)/2; off = abs(k-base)/base+(9 if k > base else 0)+(.3 if bad_edges(o.data) else 0); g = gap(o.data, pts, 100); off += min(1, g/12)+(.3 if rings is not None and holes(o.data) != rings else 0)
+        if k: tidy(o.data); k = len(o.data.polygons); k = W['tri_count'](o.data)/2; off = abs(k-base)/base+(9 if k > base else 0)+(.3 if bad_edges(o.data) else 0); g = gap(o.data, pts, 100); off += min(1, g/12)+(.3 if rings is not None and holes(o.data) != rings else 0)+.2*max(0, 1-topo.flow([p.vertices[:] for p in o.data.polygons])['rows']/20)  # rows that break up every few quads lose to ones that run on, as QuadGPT's reward prefers
         if k and (best is None or off < best[0]):
             if best: bpy.data.objects.remove(best[1])
             best = (off, o)
@@ -186,13 +187,20 @@ def gap(me, hi_co, size):
     t = BVHTree.FromPolygons([v.co[:] for v in me.vertices], [p.vertices[:] for p in me.polygons]); return round(100*float(np.percentile([t.find_nearest(Vector(p))[3] for p in hi_co], 99))/size, 2)
 
 
+def join(me):
+    """Pairs of triangles become quads where the quad is well shaped (QuadGPT, Appendix A.1). Points do not move, so the shape and the count stay."""
+    V = np.empty(len(me.vertices)*3); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3); F = np.array([p.vertices[:] for p in me.polygons]); a, b, Q, w = topo.pairs(V, F); take = topo.pick(a, b, w, len(F))
+    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); cut = [bm.edges.get((bm.verts[int(q[0])], bm.verts[int(q[2])])) for q in Q[take]]
+    bmesh.ops.dissolve_edges(bm, edges=[e for e in cut if e], use_verts=False); bm.to_mesh(me); bm.free(); print('joined', int(take.sum()), 'quads of', len(F), 'triangles')
+
+
 def grid(n): return 110 if n <= 1500 else 220 if n <= 4000 else 380
 
 
 def mesh():
     """A['max_tris'] is a hard limit in both modes. Two triangles make one quad, so quad mode has half as many faces."""
     A = W['A']; budget = A['max_tris']; quads = budget//2 if A['topology'] == 'quad' else 0; W['clear'](); hi, z = high(); size = max(hi.dimensions); big = 100/size  # the mesh tools reject very short edges, so it works on an enlarged copy
-    low = build('SM_A3PS', z['v']*float(W['SPEC'].get('size', 1))*big, z['f']); flat = False; cell = size*big/(grid(quads) if quads else 460); src = low.data.copy()
+    low = build('SM_A3PS', z['v']*float(W['SPEC'].get('size', 1))*big, z['f']); flat = joined = False; cell = size*big/(grid(quads) if quads else 460); src = low.data.copy()
     for k in (1, .96, .92, 1.05, .88, .84, 1.1):  # the quad tool refuses a skin that touches itself in a point, so try a slightly different cell size
         low.data = src.copy(); solid(low, cell*k)
         if not quads or clean(low.data): break
@@ -202,9 +210,9 @@ def mesh():
         low.data = box(z['v']*sz*big, budget//2)
         if not quads: bm = bmesh.new(); bm.from_mesh(low.data); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(low.data); bm.free()
     elif quads:
-        me = remesh(low, quads, z['v'][::max(1, len(z['v'])//5000)]*sz*big)
-        if me is None: raise RuntimeError('ลดจำนวน Quad ตามที่เลือกไม่สำเร็จ ลองเพิ่มจำนวนหรือใช้แบบ Triangle')
-        low.data = me
+        me = None if A.get('force_join') else remesh(low, quads, z['v'][::max(1, len(z['v'])//5000)]*sz*big)
+        if me is None: joined = True; low.data = src.copy(); solid(low, size*big/460); reduce(low, budget); join(low.data)  # QuadriFlow fails on some tangled shapes: keep the triangle shape and pair its triangles instead
+        else: low.data = me
     else: reduce(low, budget)
     low.data.transform(Matrix.Scale(1/big, 4)); low.data.update()
     bm = bmesh.new(); bm.from_mesh(low.data); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary and not flat], sides=0)
@@ -224,7 +232,7 @@ def mesh():
     low['parts'] = json.dumps([dict(name='Body', bones=[], seam='x', ring=0, tube=False, nv=len(me.vertices))]); low['joints'] = '{}'; open_edges = bad_edges(me)
     bpy.data.objects.remove(hi); W['final_materials'](me); active(low); W['export_glb'](textured=False); W['save'](); n = W['tri_count'](me)
     if n > budget: raise RuntimeError('Mesh เกิน Max ที่ลูกค้าเลือก')
-    return dict(tris=n, budget=budget, detail=1, method='box' if flat else 'quadriflow' if quads else 'decimate', topology=A['topology'], max_tris=budget, gap_pct=low['gap'], open_edges=open_edges, parts=1, quads=sum(len(p.vertices) == 4 for p in me.polygons), faces=len(me.polygons), height_cm=round(low.dimensions.z*100, 1),
+    return dict(tris=n, budget=budget, detail=1, method='box' if flat else 'joined' if joined else 'quadriflow' if quads else 'decimate', topology=A['topology'], max_tris=budget, gap_pct=low['gap'], open_edges=open_edges, parts=1, quads=sum(len(p.vertices) == 4 for p in me.polygons), faces=len(me.polygons), height_cm=round(low.dimensions.z*100, 1),
                 materials=[dict(name=m.name, label=m['label'], colors=json.loads(m['colors']), roughness=ROUGH, metallic=0.0, specular=SPEC)])
 
 

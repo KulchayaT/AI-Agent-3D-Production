@@ -117,7 +117,7 @@ const WORK={
  reference:(t,s)=>blender(t,s,{version:t.ver}),
  mesh:(t,s)=>blender(t,s,{max_tris:maxTris(t),topology:topo(t),detail:t.spec.kind==='prop'?1.5:1}),
  async uv(t,s){fs.copyFileSync(path.join(dirOf(t),'mesh.blend'),path.join(dirOf(t),'asset.blend'));return blender(t,s,{texture_res:texture(t),attempt:t.attempt,fix:t.fix||[],...(t.test&&(t.test.mode==='review'||t.test.mode==='repair'&&t.attempt===1)&&!t.test.fixed?{fault:'overlap'}:{})})},
- async qa(t,s){const m=await blender(t,s,{texture_res:texture(t)});return {...assess({features:m.features,context:{...t.b,max_tris:maxTris(t),topology:topo(t),texture:texture(t),photo:isPhoto(t)},attempt:t.attempt,request_id:s.id}),overlap_cells:m.overlap_cells.slice(0,900)}},
+ async qa(t,s){const m=await blender(t,s,{texture_res:texture(t)});return {...assess({features:m.features,context:{...t.b,max_tris:maxTris(t),topology:topo(t),texture:texture(t),photo:isPhoto(t),joined:t.mesh?.method==='joined'},attempt:t.attempt,request_id:s.id}),overlap_cells:m.overlap_cells.slice(0,900)}},
  rig:(t,s)=>blender(t,s,{}),ready:(t,s)=>blender(t,s,{}),
  anim:(t,s)=>blender(t,s,{anims:t.anims}),
  import:(t,s)=>blender(t,s,{},'deliver'),
@@ -146,7 +146,7 @@ const NEXT={
  reference(t,r,s){
   if(isPhoto(t)){if(!r.ok)return toReview(t,'ไม่มีภาพด้านหน้า');chat(t,2,2,`ตรวจภาพ ${r.views.length} มุมแล้ว${r.front_back_match_pct!=null?` เงาหน้ากับหลังตรงกัน ${r.front_back_match_pct}%`:''} ลูกค้าเลือก ${topoText(t.b)} เริ่มปั้นรูปทรง`,s.id);return queue(t,'shape')}
   if(!r.ok)return toReview(t,`ภาพ 3 มุมไม่ตรงกัน ความสูงต่าง ${r.height_diff_pct}% เงาหน้ากับหลังตรงกัน ${r.front_back_match_pct}%`);chat(t,2,3,`ภาพ 3 มุมตรงกัน ความสูงต่าง ${r.height_diff_pct}% เงาหน้ากับหลังตรงกัน ${r.front_back_match_pct}% ${t.b.max_tris?`ลูกค้าเลือก ${topoText(t.b)}`:`ตั้งงบไว้ ${fmt(budget(t))} สามเหลี่ยม`}`,s.id);queue(t,'mesh')},
- mesh(t,r,s){fs.copyFileSync(path.join(dirOf(t),'asset.blend'),path.join(dirOf(t),'mesh.blend'));t.materials=r.materials;t.mesh=r;modelReady(t);t.attempt=1;t.fix=[];chat(t,3,4,`Mesh ได้ ${topo(t)==='quad'?fmt(r.faces)+' หน้า Quad เท่ากับ ':''}${fmt(r.tris)} สามเหลี่ยม จาก Max ${fmt(maxTris(t))} สูง ${r.height_cm} ซม.${r.gap_pct!=null?` ต่างจากรูปทรงจริงไม่เกิน ${r.gap_pct}% ของขนาด`:''} ส่งต่อทำ UV`,s.id);queue(t,'uv')},
+ mesh(t,r,s){fs.copyFileSync(path.join(dirOf(t),'asset.blend'),path.join(dirOf(t),'mesh.blend'));t.materials=r.materials;t.mesh=r;modelReady(t);t.attempt=1;t.fix=[];chat(t,3,4,`Mesh ได้ ${topo(t)==='quad'?fmt(r.faces)+' หน้า Quad เท่ากับ ':''}${fmt(r.tris)} สามเหลี่ยม จาก Max ${fmt(maxTris(t))} สูง ${r.height_cm} ซม.${r.gap_pct!=null?` ต่างจากรูปทรงจริงไม่เกิน ${r.gap_pct}% ของขนาด`:''}${r.method==='joined'?` เครื่องมือจัดแถว Quad ใช้กับรูปทรงนี้ไม่ได้ จึงรวมสามเหลี่ยมเป็นคู่แทน ได้ Quad ${Math.round(200*r.quads/r.tris)}% แถวไม่ต่อเนื่องเท่าแบบปกติ`:''} ส่งต่อทำ UV`,s.id);queue(t,'uv')},
  uv(t,r,s){modelReady(t);t.uv=r;t.uvReady=true;t.maps=r.maps||null;chat(t,4,4,`คลี่ UV รอบ ${t.attempt} และอบ Texture PBR 6 แผ่น ${r.texture_res}px เสร็จใน ${r.seconds} วินาที${r.extra_cuts.length?` ตัดตะเข็บเพิ่ม ${r.extra_cuts.length} ชิ้น`:''} เข้าตรวจ QA`,s.id);queue(t,'qa')},
  qa(t,q,s){
   t.qa=q;t.history.push(q);const bad=q.issues.map(x=>x.name+' '+x.value).join(', '),pass=q.verdict==='PASS'&&q.status==='ok'

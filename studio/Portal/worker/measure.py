@@ -1,9 +1,10 @@
 """UV and topology features measured from a Blender mesh. Same definitions as the project's
 qa_model/features.py: overlap raster, Jacobian stretch, texel density CV, islands, seams."""
 import numpy as np
+from topo import flow
 
 
-def measure(me, texture_res, res=512):
+def measure(me, texture_res, res=512, rows=False):
     me.calc_loop_triangles(); m = len(me.loop_triangles)
     def get(src, n, k, t):
         a = np.empty(len(src)*k, t); src.foreach_get(n, a); return a.reshape(-1, k)
@@ -39,4 +40,4 @@ def measure(me, texture_res, res=512):
     k = res//64; cells = over.reshape(64, k, 64, k).sum((1, 3)); quads = sum(len(p.vertices) == 4 for p in me.polygons)
     return dict(uv_overlap_pct=round(100*int(over.sum())/max(cov, 1), 3), uv_stretch=round(float((w*shear).sum()), 4), texel_density_cv=round(cv, 4), islands_per_1k_tris=round(1000*islands/m, 2),
                 seam_ratio=round(float((~joined).sum()/max(1, len(two))), 4), uv_coverage=round(cov/res**2, 4), tri_count=m, texture_res=texture_res, non_manifold_edges=int((cnt > 2).sum()),
-                material_slots=len(me.materials), quad_ratio=round(min(1, 2*quads/m), 3)), [[int(i), int(j)] for i, j in zip(*np.where(cells > k))]
+                material_slots=len(me.materials), quad_ratio=round(min(1, 2*quads/m), 3), **(dict(quad_rows=flow([p.vertices[:] for p in me.polygons])['rows']) if rows and quads else {})), [[int(i), int(j)] for i, j in zip(*np.where(cells > k))]
